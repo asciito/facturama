@@ -355,6 +355,21 @@ it('sends a payment complement without items', function () {
     ]);
 });
 
+it('leaves the taxes out of a related document that has none', function () {
+    $document = new RelatedDocument(
+        uuid: 'UUID-DE-LA-FACTURA-PPD',
+        partialityNumber: 1,
+        previousBalanceAmount: 1000.0,
+        amountPaid: 1000.0,
+        impSaldoInsoluto: 0.0,
+        taxObject: '01',
+    );
+
+    expect($document->toArray())
+        ->toHaveKey('TaxObject', '01')
+        ->not->toHaveKey('Taxes');
+});
+
 it('sends the global information of a global invoice', function () {
     $global = exampleCfdi('I', '1', 'G', '11',
         new Receiver(rfc: 'XAXX010101000', name: 'PUBLICO EN GENERAL', fiscalRegime: '616', taxZipCode: '64000', cfdiUse: 'S01'),
