@@ -1,0 +1,25 @@
+{
+    "status": 200,
+    "documented": "Not recorded: /cif does not work in the sandbox. Shape from the Facturama docs.",
+    "body": {
+        "Rfc": "URE180429TM6",
+        "TaxName": "UNIVERSIDAD ROBOTICA ESPAÑOLA",
+        "StartOperationsDate": "…",
+        "StartDate": "…",
+        "LastStatusChangeDate": "…",
+        "Status": "ACTIVO",
+        "TaxRegimeName": "General de Ley Personas Morales",
+        "TaxRegimeCode": "601",
+        "Email": "",
+        "ZipCode": "86991",
+        "FederalEntity": "…",
+        "Municipality": "…",
+        "Suburb": "…",
+        "RoadName": "…",
+        "RoadType": "…",
+        "ExternalNumber": "…",
+        "InternalNumber": "…",
+        "CreationDate": "…",
+        "CapitalRegime": "…"
+    }
+}

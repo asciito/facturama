@@ -1,0 +1,10 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Folio": 0,
+            "Name": "CT2",
+            "Description": "Test serie"
+        }
+    ]
+}

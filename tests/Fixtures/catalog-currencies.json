@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Decimals": 2,
+            "PrecisionRate": 35,
+            "Name": "Afghani",
+            "Value": "AFN"
+        },
+        {
+            "Decimals": 2,
+            "PrecisionRate": 35,
+            "Name": "Ariary malgache",
+            "Value": "MGA"
+        },
+        {
+            "Decimals": 2,
+            "PrecisionRate": 35,
+            "Name": "Aruba Florin",
+            "Value": "AWG"
+        }
+    ]
+}

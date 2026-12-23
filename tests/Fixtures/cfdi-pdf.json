@@ -1,0 +1,9 @@
+{
+    "status": 200,
+    "body": {
+        "ContentEncoding": "base64",
+        "ContentType": "pdf",
+        "ContentLength": 18,
+        "Content": "JVBERi0xLjQKJWZpeHR1cmUK"
+    }
+}

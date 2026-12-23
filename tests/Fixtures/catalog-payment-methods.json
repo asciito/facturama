@@ -1,0 +1,13 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Name": "Pago en parcialidades ó diferido",
+            "Value": "PPD"
+        },
+        {
+            "Name": "Pago en una sola exhibición",
+            "Value": "PUE"
+        }
+    ]
+}

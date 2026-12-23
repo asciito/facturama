@@ -1,0 +1,40 @@
+{
+    "status": 200,
+    "body": {
+        "FiscalRegime": "redacted-fiscalregime",
+        "ComercialName": "redacted-comercialname",
+        "Rfc": "redacted-rfc",
+        "TaxName": "redacted-taxname",
+        "Email": "redacted-email",
+        "Phone": "redacted-phone",
+        "TaxAddress": {
+            "Street": "redacted-street",
+            "ExteriorNumber": "redacted-exteriornumber",
+            "Neighborhood": "redacted-neighborhood",
+            "ZipCode": "redacted-zipcode",
+            "Locality": "",
+            "Municipality": "redacted-municipality",
+            "State": "redacted-state",
+            "Country": "redacted-country"
+        },
+        "IssuedIn": {
+            "Street": "redacted-street",
+            "ExteriorNumber": "redacted-exteriornumber",
+            "Neighborhood": "redacted-neighborhood",
+            "ZipCode": "redacted-zipcode",
+            "Locality": "",
+            "Municipality": "redacted-municipality",
+            "State": "redacted-state",
+            "Country": "redacted-country",
+            "Id": "redacted-id"
+        },
+        "Csd": {
+            "Certificate": "",
+            "PrivateKeyPassword": ""
+        },
+        "Fiel": {
+            "PrivateKeyPassword": ""
+        },
+        "UrlLogo": ""
+    }
+}

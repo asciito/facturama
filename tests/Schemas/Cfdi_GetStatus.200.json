@@ -1,0 +1,30 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "Status": {
+            "type": "string",
+            "nullable": true
+        },
+        "Uuid": {
+            "type": "string",
+            "nullable": true
+        },
+        "RequestDate": {
+            "type": "string",
+            "nullable": true
+        },
+        "ResponseDate": {
+            "type": "string",
+            "nullable": true
+        },
+        "ExpirationDate": {
+            "type": "string",
+            "nullable": true
+        },
+        "AcuseXmlBase64": {
+            "type": "string",
+            "nullable": true
+        }
+    }
+}

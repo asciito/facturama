@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Name": "Aruba",
+            "Value": "ABW"
+        },
+        {
+            "Name": "Afganistán",
+            "Value": "AFG"
+        },
+        {
+            "Name": "Angola",
+            "Value": "AGO"
+        }
+    ]
+}

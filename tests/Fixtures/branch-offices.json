@@ -1,0 +1,21 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Id": "redacted-id",
+            "Name": "redacted-name",
+            "Description": "redacted-description",
+            "Address": {
+                "Street": "redacted-street",
+                "ExteriorNumber": "redacted-exteriornumber",
+                "Neighborhood": "redacted-neighborhood",
+                "ZipCode": "redacted-zipcode",
+                "Locality": "",
+                "Municipality": "redacted-municipality",
+                "State": "redacted-state",
+                "Country": "redacted-country"
+            },
+            "IsDefault": false
+        }
+    ]
+}

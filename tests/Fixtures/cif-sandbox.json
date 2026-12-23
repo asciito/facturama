@@ -1,0 +1,9 @@
+{
+    "status": 500,
+    "body": {
+        "Message": "Error.",
+        "ExceptionMessage": "Error reading JObject from JsonReader. Path '', line 0, position 0.",
+        "ExceptionType": "Newtonsoft.Json.JsonReaderException",
+        "StackTrace": "…"
+    }
+}

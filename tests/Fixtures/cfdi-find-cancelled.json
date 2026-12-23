@@ -1,0 +1,77 @@
+{
+    "status": 200,
+    "body": {
+        "Id": "-VrVtBxbkow-sAkkIdj3_A2",
+        "CfdiType": "ingreso",
+        "Type": "I - Ingreso",
+        "Serie": "F",
+        "Folio": "148696",
+        "Date": "2026-12-19T13:39:26",
+        "CertNumber": "30001000000500003416",
+        "PaymentTerms": "03 - Transferencia electrónica de fondos",
+        "PaymentMethod": "PUE - Pago en una sola exhibición",
+        "PaymentAccountNumber": "",
+        "PaymentBankName": "",
+        "ExpeditionPlace": "42501",
+        "ExchangeRate": 0,
+        "Currency": "MXN - Peso Mexicano",
+        "Subtotal": 1000,
+        "Discount": 0,
+        "Total": 1147.5,
+        "Observations": "",
+        "Issuer": {
+            "FiscalRegime": "601 - General de Ley Personas Morales",
+            "Rfc": "EKU9003173C9",
+            "TaxName": "ESCUELA KEMPER URGATE",
+            "Phone": ""
+        },
+        "Receiver": {
+            "Rfc": "URE180429TM6",
+            "Name": "UNIVERSIDAD ROBOTICA ESPAÑOLA"
+        },
+        "Items": [
+            {
+                "ProductCode": "82121503",
+                "IdentificationNumber": "PED-000045",
+                "UnitCode": "H87",
+                "Discount": 0,
+                "CuentaPredial": "",
+                "Quantity": 100,
+                "Unit": "H87 - Pieza",
+                "Description": "Impresión de lona 2 x 1 m",
+                "UnitValue": 10,
+                "Total": 1000
+            }
+        ],
+        "Taxes": [
+            {
+                "Total": 12.5,
+                "Name": "ISR",
+                "Rate": 1.25,
+                "Base": 1000,
+                "Type": "withheld"
+            },
+            {
+                "Total": 160,
+                "Name": "IVA",
+                "Rate": 16,
+                "Base": 1000,
+                "Type": "transferred",
+                "Factor": "Tasa"
+            }
+        ],
+        "Complement": {
+            "TaxStamp": {
+                "Uuid": "73d9c9eb-8310-4e1f-8f16-c8b88f83687e",
+                "Date": "2026-12-19T13:44:27",
+                "CfdiSign": "NKPoUZOm9cz8NMoLq6TMSsgnFR5sygwsyRFurwdutdXETP26HnoN2CwOZHVg9qWFam92SA4UFIB4MIoaXeeLFWUDzw8zAV0aa8ZYPGG4FbqnL3hGHbppFRxjrR+HwQYYSJOvlP+ubw10JTQJEq7QI/Q7vGXkCBAiaVilX51C0reMg4B+SvtI0CBV6SqQUHcF6u4647R06qy1DXDru8L1hcdk/xE8R1/q8l3IIH04XbXiziNrsRR/ZhaKJOsacg1bBzUAUNHgIeLvvw7dpw47gPElGJbPm+cQza6u5gmNxd6V0ZcAE3bdgIiJeM9nH8W/HwOG9OAaIT/vtEngXqs67g==",
+                "SatCertNumber": "30001000000500003456",
+                "SatSign": "A6nHqfqbsL7fAwtNAof0JndHUF8NTNCzvuZ4xXT8CdF4hfDy1U59kGU6qDnDj3gV3k/QWuBHG/ihRHoUCoGKu8GpPDDSPt0C79ZdrEdaq/i685TrH2hPGp6HYn+nOFyeKUtooZv2znS+lqtxNZEe+7dBxh3cfd02In5OHExKUje+e1JSH0nm32/CY5kxsms+KVxcX047IaralxpKJpHmBImMxgvj9QMDbRjWCHYJAm5ciYxOawM3Nhyc5PZ8Ys89rtjTt0RAjx4ZggQSQwbyA08PbJywMLpg7WkCFN2pMsh7iVeRTnymCYBK+CUmzWPuGJE1g8dEA0m+WriExbiD8A==",
+                "RfcProvCertif": "SPR190613I52",
+                "AutNumProvCertif": ""
+            }
+        },
+        "Status": "canceled",
+        "OriginalString": "||1.1|73d9c9eb-8310-4e1f-8f16-c8b88f83687e|2026-12-19T13:44:27|SPR190613I52|NKPoUZOm9cz8NMoLq6TMSsgnFR5sygwsyRFurwdutdXETP26HnoN2CwOZHVg9qWFam92SA4UFIB4MIoaXeeLFWUDzw8zAV0aa8ZYPGG4FbqnL3hGHbppFRxjrR+HwQYYSJOvlP+ubw10JTQJEq7QI/Q7vGXkCBAiaVilX51C0reMg4B+SvtI0CBV6SqQUHcF6u4647R06qy1DXDru8L1hcdk/xE8R1/q8l3IIH04XbXiziNrsRR/ZhaKJOsacg1bBzUAUNHgIeLvvw7dpw47gPElGJbPm+cQza6u5gmNxd6V0ZcAE3bdgIiJeM9nH8W/HwOG9OAaIT/vtEngXqs67g==|30001000000500003456||"
+    }
+}

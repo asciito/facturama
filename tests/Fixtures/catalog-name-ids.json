@@ -1,0 +1,20 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Type": "I",
+            "Name": "Factura",
+            "Value": "1"
+        },
+        {
+            "Type": "E",
+            "Name": "Nota de Crédito",
+            "Value": "2"
+        },
+        {
+            "Type": "I",
+            "Name": "Honorarios",
+            "Value": "3"
+        }
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "La solicitud no es válida.",
+        "ModelState": {
+            "clientModel.Email": [
+                "The Email field is required."
+            ],
+            "clientModel.Rfc": [
+                "The Rfc field is required."
+            ]
+        }
+    }
+}

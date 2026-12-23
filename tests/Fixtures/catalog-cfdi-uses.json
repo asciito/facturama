@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Natural": true,
+            "Moral": true,
+            "Name": "Pagos",
+            "Value": "CP01"
+        },
+        {
+            "Natural": true,
+            "Moral": true,
+            "Name": "Adquisición de mercancias",
+            "Value": "G01"
+        },
+        {
+            "Natural": true,
+            "Moral": true,
+            "Name": "Devoluciones, descuentos o bonificaciones",
+            "Value": "G02"
+        }
+    ]
+}

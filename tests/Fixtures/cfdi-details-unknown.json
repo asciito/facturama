@@ -1,0 +1,7 @@
+{
+    "status": 404,
+    "body": {
+        "ErrorCode": 404,
+        "Message": "No se encontró un CFDI con el id especificado."
+    }
+}

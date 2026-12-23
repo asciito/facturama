@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Name": "Efectivo",
+            "Value": "01"
+        },
+        {
+            "Name": "Cheque nominativo",
+            "Value": "02"
+        },
+        {
+            "Name": "Transferencia electrónica de fondos",
+            "Value": "03"
+        }
+    ]
+}

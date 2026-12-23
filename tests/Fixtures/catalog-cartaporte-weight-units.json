@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Clave": "2U",
+            "Descripcion": "2U-Megagramo"
+        },
+        {
+            "Clave": "4G",
+            "Descripcion": "4G-Microlitro"
+        },
+        {
+            "Clave": "5I",
+            "Descripcion": "5I-Pies cúbicos estándar"
+        }
+    ]
+}

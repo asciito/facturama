@@ -1,0 +1,34 @@
+{
+    "type": "array",
+    "nullable": true,
+    "items": {
+        "allOf": [
+            {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "Name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "Value": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                }
+            },
+            {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "Decimals": {
+                        "type": "number"
+                    },
+                    "PrecisionRate": {
+                        "type": "number"
+                    }
+                }
+            }
+        ]
+    }
+}

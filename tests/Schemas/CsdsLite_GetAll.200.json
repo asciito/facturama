@@ -1,0 +1,33 @@
+{
+    "type": "array",
+    "nullable": true,
+    "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+            "Rfc": {
+                "type": "string",
+                "nullable": true
+            },
+            "Certificate": {
+                "type": "string",
+                "nullable": true
+            },
+            "PrivateKey": {
+                "type": "string",
+                "nullable": true
+            },
+            "PrivateKeyPassword": {
+                "type": "string",
+                "nullable": true
+            },
+            "CsdExpirationDate": {
+                "type": "string",
+                "nullable": true
+            },
+            "UploadDate": {
+                "type": "string"
+            }
+        }
+    }
+}

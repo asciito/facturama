@@ -1,0 +1,4 @@
+/vendor
+/spec/openapi.json
+composer.lock
+.phpunit.result.cache

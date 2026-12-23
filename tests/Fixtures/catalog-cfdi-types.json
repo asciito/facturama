@@ -1,0 +1,20 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "NameId": 1,
+            "Name": "Factura",
+            "Value": "I"
+        },
+        {
+            "NameId": 2,
+            "Name": "Nota de Crédito",
+            "Value": "E"
+        },
+        {
+            "NameId": 14,
+            "Name": "Complemento de pago",
+            "Value": "P"
+        }
+    ]
+}

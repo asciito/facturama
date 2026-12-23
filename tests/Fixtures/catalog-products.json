@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "DangerousMaterial": "0,1",
+            "Complement": "",
+            "Name": "Papel para impresión de computadores",
+            "Value": "14111506"
+        },
+        {
+            "DangerousMaterial": "0,1",
+            "Complement": "",
+            "Name": "Papel para impresora o fotocopiadora",
+            "Value": "14111507"
+        },
+        {
+            "DangerousMaterial": "0",
+            "Complement": "",
+            "Name": "Bloque de impresión de pesca",
+            "Value": "20121714"
+        }
+    ]
+}

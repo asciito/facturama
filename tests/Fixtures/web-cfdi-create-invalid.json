@@ -1,0 +1,23 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "La solicitud no es válida.",
+        "ModelState": {
+            "cfdiToCreate.ExpeditionPlace": [
+                "The ExpeditionPlace field is required."
+            ],
+            "cfdiToCreate.PaymentForm": [
+                "PaymentForm debe existir"
+            ],
+            "cfdiToCreate.PaymentMethod": [
+                "Metódo de pago no válido"
+            ],
+            "cfdiToCreate.Receiver": [
+                "The Receiver field is required."
+            ],
+            "cfdiToCreate.Items": [
+                "Debe de contener conceptos"
+            ]
+        }
+    }
+}

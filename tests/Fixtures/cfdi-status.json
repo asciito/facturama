@@ -1,0 +1,8 @@
+{
+    "status": 200,
+    "body": {
+        "Status": "Vigente",
+        "IsCancelable": "Cancelable con aceptación",
+        "Uuid": "73d9c9eb-8310-4e1f-8f16-c8b88f83687e"
+    }
+}

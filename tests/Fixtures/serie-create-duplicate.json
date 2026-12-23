@@ -1,0 +1,6 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "Ya Existe esa Serie en esta sucursal"
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "keyword mayor a 3 caracteres"
+    }
+}

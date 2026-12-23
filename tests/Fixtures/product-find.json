@@ -1,0 +1,26 @@
+{
+    "status": 200,
+    "body": {
+        "Id": "zQ1FQMyDmWjtkhOpJ1e1uA2",
+        "UnitCode": "H87",
+        "Unit": "Pieza",
+        "IdentificationNumber": "T2-001",
+        "Name": "Test Lona",
+        "Description": "Test Lona impresa",
+        "Category": "GENERAL",
+        "Code": "T2-001",
+        "Price": 100,
+        "CodeProdServ": "82121500",
+        "NameCodeProdServ": "Impresión",
+        "CuentaPredial": "",
+        "ObjetoImp": "02",
+        "Taxes": [
+            {
+                "Name": "IVA",
+                "Rate": 0.16,
+                "IsRetention": false,
+                "IsFederalTax": true
+            }
+        ]
+    }
+}

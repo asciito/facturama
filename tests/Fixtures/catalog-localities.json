@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Name": "Ameca",
+            "Value": "01"
+        },
+        {
+            "Name": "Ciudad Guzmán",
+            "Value": "02"
+        },
+        {
+            "Name": "Guadalajara",
+            "Value": "03"
+        }
+    ]
+}

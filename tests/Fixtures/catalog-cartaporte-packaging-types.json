@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Clave": "1A1",
+            "Descripcion": "1A1-Bidones (Tambores) de Acero 1 de tapa no desmontable"
+        },
+        {
+            "Clave": "1A2",
+            "Descripcion": "1A2-Bidones (Tambores) de Acero 1 de tapa desmontable"
+        },
+        {
+            "Clave": "1B1",
+            "Descripcion": "1B1-Bidones (Tambores) de Aluminio de tapa no desmontable"
+        }
+    ]
+}

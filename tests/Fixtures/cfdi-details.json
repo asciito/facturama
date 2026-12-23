@@ -1,0 +1,70 @@
+{
+    "status": 200,
+    "body": {
+        "Id": "Pstp19D-eqj0k3rMSEbj-w2",
+        "CfdiType": "ingreso",
+        "Type": "I - Ingreso",
+        "Serie": "T",
+        "Folio": "956403",
+        "Date": "2026-12-22T19:34:28",
+        "CertNumber": "30001000000500003416",
+        "PaymentTerms": "03 - Transferencia electrónica de fondos",
+        "PaymentMethod": "PUE - Pago en una sola exhibición",
+        "PaymentAccountNumber": "",
+        "PaymentBankName": "",
+        "ExpeditionPlace": "42501",
+        "ExchangeRate": 0,
+        "Currency": "MXN - Peso Mexicano",
+        "Subtotal": 100,
+        "Discount": 0,
+        "Total": 116,
+        "Observations": "",
+        "Issuer": {
+            "FiscalRegime": "601 - General de Ley Personas Morales",
+            "Rfc": "EKU9003173C9",
+            "TaxName": "ESCUELA KEMPER URGATE",
+            "Phone": ""
+        },
+        "Receiver": {
+            "Rfc": "URE180429TM6",
+            "Name": "UNIVERSIDAD ROBOTICA ESPAÑOLA"
+        },
+        "Items": [
+            {
+                "ProductCode": "82121503",
+                "IdentificationNumber": "T2-001",
+                "UnitCode": "H87",
+                "Discount": 0,
+                "CuentaPredial": "",
+                "Quantity": 1,
+                "Unit": "H87 - Pieza",
+                "Description": "Test Lona impresa",
+                "UnitValue": 100,
+                "Total": 100
+            }
+        ],
+        "Taxes": [
+            {
+                "Total": 16,
+                "Name": "IVA",
+                "Rate": 16,
+                "Base": 100,
+                "Type": "transferred",
+                "Factor": "Tasa"
+            }
+        ],
+        "Complement": {
+            "TaxStamp": {
+                "Uuid": "4036566e-84b0-4802-92c4-43ef2bb274ed",
+                "Date": "2026-12-22T19:39:29",
+                "CfdiSign": "d9FjPQWQ9RHjkjzu45hpV8oL0h8AjTtuP3iORNP7/ZQZJBgfR0ZaRpTBrqkhnbzO2RLfgEceWo6OTI+C4G/vhmMNBuKrgVxWvm1RIci3IJ0ED/HOu3QEw07VExMt6fDG1AP8Uw11B6+RSjBlgC8ZO8OywE308L9JvPANkkOnOMwi3xrPAgr0pyml6CcykE7JmXnVo8GqDwAdv5KJe8L/g01JpcUcueTPXqrBco3cPd5InEPho9aP1FXrHsP+jQuUrG4y4d3JQG2kvPvEVB0meVS1qq8+zjxJSMlqJnXnVBL2AFp4ENMHEE+7J2SpT0OCYpSuJqa9ispMNcsfOie/Bw==",
+                "SatCertNumber": "30001000000500003456",
+                "SatSign": "RGyEqQReHb80Cxso2QwrzZp2DxuzeequXGX31OqkFGRRGlY7COD1Px3BWeW8spS1HJAYFGKklihwo4oqLp7GlvT+ZPHKZwIkEMaHBEtUcUmGA1FC7QQkxq7+WJkzjosfesBuFEjca+q9MK4Y8vXXAN6XHvYUg/l4x8I3LaWmHYnZRhdjsMA6fGL1MnrGaa0bNz5FtIdXUxQJQXHDStAld6zxiq0cBW3fMWotTInxJbGPacWlAgpt9k8k5ceE4ILMreMixUrmNfVpQMYHS01d34UXfsqpuvBRrtXfc26kJjmkOgHccyZzM9RIXUfs77yhAU9UH3VKICT5wS6WTtcsRg==",
+                "RfcProvCertif": "SPR190613I52",
+                "AutNumProvCertif": ""
+            }
+        },
+        "Status": "active",
+        "OriginalString": "||1.1|4036566e-84b0-4802-92c4-43ef2bb274ed|2026-12-22T19:39:29|SPR190613I52|d9FjPQWQ9RHjkjzu45hpV8oL0h8AjTtuP3iORNP7/ZQZJBgfR0ZaRpTBrqkhnbzO2RLfgEceWo6OTI+C4G/vhmMNBuKrgVxWvm1RIci3IJ0ED/HOu3QEw07VExMt6fDG1AP8Uw11B6+RSjBlgC8ZO8OywE308L9JvPANkkOnOMwi3xrPAgr0pyml6CcykE7JmXnVo8GqDwAdv5KJe8L/g01JpcUcueTPXqrBco3cPd5InEPho9aP1FXrHsP+jQuUrG4y4d3JQG2kvPvEVB0meVS1qq8+zjxJSMlqJnXnVBL2AFp4ENMHEE+7J2SpT0OCYpSuJqa9ispMNcsfOie/Bw==|30001000000500003456||"
+    }
+}

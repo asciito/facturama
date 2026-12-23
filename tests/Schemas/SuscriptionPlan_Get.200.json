@@ -1,0 +1,32 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "Plan": {
+            "type": "string",
+            "nullable": true
+        },
+        "CurrentFolios": {
+            "type": "string",
+            "nullable": true
+        },
+        "CreationDate": {
+            "type": "string"
+        },
+        "ExpirationDate": {
+            "type": "string"
+        },
+        "Amount": {
+            "type": "number",
+            "nullable": true
+        },
+        "Id": {
+            "type": "string",
+            "nullable": true
+        },
+        "Type": {
+            "type": "string",
+            "nullable": true
+        }
+    }
+}

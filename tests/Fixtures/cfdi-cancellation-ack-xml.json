@@ -1,0 +1,9 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "La solicitud no es válida.",
+        "ModelState": {
+            "format": ["El formato no es valido."]
+        }
+    }
+}

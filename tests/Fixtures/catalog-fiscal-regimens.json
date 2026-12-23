@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Natural": false,
+            "Moral": true,
+            "Name": "General de Ley Personas Morales",
+            "Value": "601"
+        },
+        {
+            "Natural": false,
+            "Moral": true,
+            "Name": "Personas Morales con Fines no Lucrativos",
+            "Value": "603"
+        },
+        {
+            "Natural": true,
+            "Moral": true,
+            "Name": "Residentes en el Extranjero sin Establecimiento Permanente en México",
+            "Value": "610"
+        }
+    ]
+}

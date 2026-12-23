@@ -1,0 +1,20 @@
+{
+    "type": "array",
+    "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+            "Folio": {
+                "type": "integer"
+            },
+            "Name": {
+                "type": "string",
+                "nullable": true
+            },
+            "Description": {
+                "type": "string",
+                "nullable": true
+            }
+        }
+    }
+}

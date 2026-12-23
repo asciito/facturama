@@ -1,0 +1,18 @@
+{
+    "type": "array",
+    "nullable": true,
+    "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+            "Name": {
+                "type": "string",
+                "nullable": true
+            },
+            "Value": {
+                "type": "string",
+                "nullable": true
+            }
+        }
+    }
+}

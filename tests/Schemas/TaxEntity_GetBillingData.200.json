@@ -1,0 +1,18 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "CfdiUse": {
+            "type": "string",
+            "nullable": true
+        },
+        "PaymentForm": {
+            "type": "string",
+            "nullable": true
+        },
+        "Email": {
+            "type": "string",
+            "nullable": true
+        }
+    }
+}

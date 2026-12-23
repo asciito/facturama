@@ -1,0 +1,56 @@
+{
+    "status": 201,
+    "body": {
+        "FechaExp": "2026-12-22T21:07:59",
+        "CveRetenc": "25",
+        "DescRetenc": "Retencion de prueba",
+        "Emisor": {
+            "RfcEmisor": "EKU9003173C9",
+            "NomDenRazSocE": "ESCUELA KEMPER URGATE",
+            "RegimenFiscalE": "601"
+        },
+        "Receptor": {
+            "Nacionalidad": "Nacional",
+            "Nacional": {
+                "RfcRecep": "URE180429TM6",
+                "NomDenRazSocR": "UNIVERSIDAD ROBOTICA ESPAÑOLA",
+                "DomicilioFiscalR": "86991"
+            }
+        },
+        "Periodo": {
+            "MesIni": 12,
+            "MesFin": 12,
+            "Ejerc": 2026
+        },
+        "Totales": {
+            "MontoTotOperacion": 1000,
+            "MontoTotGrav": 1000,
+            "MontoTotExent": 0,
+            "MontoTotRet": 100,
+            "ImpRetenidos": [
+                {
+                    "BaseRet": 1000,
+                    "Impuesto": "02",
+                    "MontoRet": 100,
+                    "TipoPagoRet": "01"
+                }
+            ]
+        },
+        "Complemento": {
+            "TimbreFiscalDigital": {
+                "Version": "1.1",
+                "UUID": "ee08a7ec-0339-4053-bf7d-c05a0f81f610",
+                "FechaTimbrado": "2026-12-22T21:13:00",
+                "SelloCFD": "LfdzKADOERC632W7fXZS8vXGD+1iVl3N6QEFHV59UOVWJdx0N293CurZCgpBiNrE0SSYncCKijfil39xt9VkZ50oraSR27pS74ObhLvCCwSIlBX1x00qRcLDhQS1a2xanUlPJewUeu+uziGlEqOV+trMP5OO8RbuR2599yPWTP79TKBvivdRulU62FN480v6em6GbcIl5DXJNTz7TsyTvAwUfvu73LhvTlPkNpmVvLRJJjz2rlKWJdQUU4pHEkjUd59giY0gymVhQKZIn35fPi1PNIzFSa4OVAxZK6OQbYD6Ba1KtN65daGMJimvuSSCYYluOslAy4R3GOZ0K31wSA==",
+                "NoCertificadoSAT": "30001000000500003456",
+                "SelloSAT": "GDdMxPrzXBzdUuDed7GvXbILpLbQNGW2sghqJiHKQECkDCbwxe853976km2WhPX4m3HGAvrYyPBmiEHsplgWjms+DVCO6iOPnKogJZoSpYehACuaZBRLBcUUhPVxYkgzEXNNQrKU11cJHhtFAo7EddlOTM5DcoM1V33nNN3h80GqA8MTLu8j6r7a0hz5VpLwQxJCZYJfzKb5peITXY5h7QcEbDJekUR8LdOINWOQw1rbaTs8u5rhx4r9Vp/ztdLE2Ff4jaLtvB5r3F5n2WDwaCu7dPgDoaYLhc+NZj1L8eJJs5oLGqbQY29MY9xb0T3jXUdNOrrIwvhevnlEhCFvzw==",
+                "RfcProvCertif": "SPR190613I52"
+            }
+        },
+        "Id": "qgH6xjm8QIAg_8ccFDpNcQ2",
+        "CadenaOriginal": "||2.0|30001000000500003416|2026-12-22T21:07:59|42501|25|Retencion de prueba|EKU9003173C9|ESCUELA KEMPER URGATE|601|Nacional|URE180429TM6|UNIVERSIDAD ROBOTICA ESPAÑOLA|86991|12|12|2026|1000.00|1000.00|0.00|100.00|1000|002|100|01||",
+        "IsCanceled": false,
+        "Sello": "LfdzKADOERC632W7fXZS8vXGD+1iVl3N6QEFHV59UOVWJdx0N293CurZCgpBiNrE0SSYncCKijfil39xt9VkZ50oraSR27pS74ObhLvCCwSIlBX1x00qRcLDhQS1a2xanUlPJewUeu+uziGlEqOV+trMP5OO8RbuR2599yPWTP79TKBvivdRulU62FN480v6em6GbcIl5DXJNTz7TsyTvAwUfvu73LhvTlPkNpmVvLRJJjz2rlKWJdQUU4pHEkjUd59giY0gymVhQKZIn35fPi1PNIzFSa4OVAxZK6OQbYD6Ba1KtN65daGMJimvuSSCYYluOslAy4R3GOZ0K31wSA==",
+        "LugarExpRetenc": "42501"
+    }
+}

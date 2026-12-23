@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "body": {
+        "Id": "A4_iZzVzksU1uRN5gJMvXw2",
+        "Address": {
+            "Street": "Calle 1",
+            "ExteriorNumber": "1",
+            "Neighborhood": "Centro",
+            "ZipCode": "86991",
+            "Municipality": "Balancan",
+            "State": "TABASCO",
+            "Country": "MEXICO"
+        },
+        "Rfc": "URE180429TM6",
+        "Name": "UNIVERSIDAD ROBOTICA ESPAÑOLA",
+        "FiscalRegime": "601",
+        "Email": "pruebas@example.com",
+        "CfdiUse": "G01",
+        "TaxResidence": "",
+        "NumRegIdTrib": "",
+        "TaxZipCode": "86991"
+    }
+}

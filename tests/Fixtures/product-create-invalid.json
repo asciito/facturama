@@ -1,0 +1,14 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "La solicitud no es válida.",
+        "ModelState": {
+            "productModel.Unit": [
+                "The Product Unit field is required."
+            ],
+            "productModel.Description": [
+                "The Description field is required."
+            ]
+        }
+    }
+}

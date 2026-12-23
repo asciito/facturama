@@ -1,0 +1,6 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "El id does-not-exist no es válido."
+    }
+}

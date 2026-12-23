@@ -1,0 +1,107 @@
+{
+    "type": "array",
+    "nullable": true,
+    "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+            "CfdiUse"
+        ],
+        "properties": {
+            "Id": {
+                "type": "string",
+                "nullable": true
+            },
+            "Address": {
+                "nullable": true,
+                "oneOf": [
+                    {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "Street": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "ExteriorNumber": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "InteriorNumber": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "Neighborhood": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "ZipCode": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "Locality": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "Municipality": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "State": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "Country": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "Id": {
+                                "type": "string",
+                                "nullable": true
+                            }
+                        }
+                    }
+                ]
+            },
+            "Rfc": {
+                "type": "string",
+                "nullable": true
+            },
+            "Name": {
+                "type": "string",
+                "nullable": true
+            },
+            "FiscalRegime": {
+                "type": "string",
+                "nullable": true
+            },
+            "Email": {
+                "type": "string",
+                "nullable": true
+            },
+            "EmailOp1": {
+                "type": "string",
+                "nullable": true
+            },
+            "EmailOp2": {
+                "type": "string",
+                "nullable": true
+            },
+            "CfdiUse": {
+                "type": "string"
+            },
+            "TaxResidence": {
+                "type": "string",
+                "nullable": true
+            },
+            "NumRegIdTrib": {
+                "type": "string",
+                "nullable": true
+            },
+            "TaxZipCode": {
+                "type": "string",
+                "nullable": true
+            }
+        }
+    }
+}

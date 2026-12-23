@@ -1,0 +1,379 @@
+{
+    "type": "array",
+    "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+            "Id": {
+                "type": "string",
+                "nullable": true
+            },
+            "UnitCode": {
+                "type": "string",
+                "nullable": true
+            },
+            "Unit": {
+                "type": "string",
+                "nullable": true
+            },
+            "IdentificationNumber": {
+                "type": "string",
+                "nullable": true
+            },
+            "Name": {
+                "type": "string",
+                "nullable": true
+            },
+            "Description": {
+                "type": "string",
+                "nullable": true
+            },
+            "Category": {
+                "type": "string",
+                "nullable": true
+            },
+            "Code": {
+                "type": "string",
+                "nullable": true
+            },
+            "Price": {
+                "type": "number"
+            },
+            "CodeProdServ": {
+                "type": "string",
+                "nullable": true
+            },
+            "NameCodeProdServ": {
+                "type": "string",
+                "nullable": true
+            },
+            "CuentaPredial": {
+                "type": "string",
+                "nullable": true
+            },
+            "CuentasPredial": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                    "type": "string"
+                }
+            },
+            "ObjetoImp": {
+                "type": "string",
+                "nullable": true
+            },
+            "NumerosPedimento": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                    "type": "string"
+                }
+            },
+            "Taxes": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "Name": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Rate": {
+                            "type": "number",
+                            "nullable": true
+                        },
+                        "IsRetention": {
+                            "type": "boolean"
+                        },
+                        "IsFederalTax": {
+                            "type": "boolean"
+                        },
+                        "IsQuota": {
+                            "type": "boolean",
+                            "nullable": true
+                        },
+                        "Total": {
+                            "type": "number",
+                            "nullable": true
+                        }
+                    }
+                }
+            },
+            "Complement": {
+                "nullable": true,
+                "oneOf": [
+                    {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "EducationalInstitution": {
+                                "nullable": true,
+                                "oneOf": [
+                                    {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "required": [
+                                            "StudentsName",
+                                            "Curp",
+                                            "EducationLevel",
+                                            "AutRvoe"
+                                        ],
+                                        "properties": {
+                                            "StudentsName": {
+                                                "type": "string"
+                                            },
+                                            "Curp": {
+                                                "type": "string"
+                                            },
+                                            "EducationLevel": {
+                                                "type": "string"
+                                            },
+                                            "AutRvoe": {
+                                                "type": "string"
+                                            },
+                                            "PaymentRfc": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        }
+                                    }
+                                ]
+                            },
+                            "ThirdPartyAccount": {
+                                "nullable": true,
+                                "oneOf": [
+                                    {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "required": [
+                                            "Rfc"
+                                        ],
+                                        "properties": {
+                                            "Rfc": {
+                                                "type": "string"
+                                            },
+                                            "Name": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "FiscalRegime": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "TaxZipCode": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "ThirdTaxInformation": {
+                                                "nullable": true,
+                                                "oneOf": [
+                                                    {
+                                                        "type": "object",
+                                                        "additionalProperties": false,
+                                                        "required": [
+                                                            "Street",
+                                                            "Municipality",
+                                                            "State",
+                                                            "Country"
+                                                        ],
+                                                        "properties": {
+                                                            "Street": {
+                                                                "type": "string"
+                                                            },
+                                                            "ExteriorNumber": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            },
+                                                            "InteriorNumber": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            },
+                                                            "Neighborhood": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            },
+                                                            "Locality": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            },
+                                                            "Reference": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            },
+                                                            "Municipality": {
+                                                                "type": "string"
+                                                            },
+                                                            "State": {
+                                                                "type": "string"
+                                                            },
+                                                            "Country": {
+                                                                "type": "string"
+                                                            },
+                                                            "PostalCode": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            },
+                                                            "ZipCode": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "CustomsInformation": {
+                                                "nullable": true,
+                                                "oneOf": [
+                                                    {
+                                                        "type": "object",
+                                                        "additionalProperties": false,
+                                                        "required": [
+                                                            "Number",
+                                                            "Date"
+                                                        ],
+                                                        "properties": {
+                                                            "Number": {
+                                                                "type": "string"
+                                                            },
+                                                            "Date": {
+                                                                "type": "string"
+                                                            },
+                                                            "Customs": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "Parts": {
+                                                "type": "array",
+                                                "nullable": true,
+                                                "items": {
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "required": [
+                                                        "Quantity",
+                                                        "Description"
+                                                    ],
+                                                    "properties": {
+                                                        "Quantity": {
+                                                            "type": "number"
+                                                        },
+                                                        "Unit": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
+                                                        "IdentificationNumber": {
+                                                            "type": "string",
+                                                            "nullable": true
+                                                        },
+                                                        "Description": {
+                                                            "type": "string"
+                                                        },
+                                                        "UnitPrce": {
+                                                            "type": "number",
+                                                            "nullable": true
+                                                        },
+                                                        "Amount": {
+                                                            "type": "number",
+                                                            "nullable": true
+                                                        },
+                                                        "CustomsInformation": {
+                                                            "type": "array",
+                                                            "nullable": true,
+                                                            "items": {
+                                                                "type": "object",
+                                                                "additionalProperties": false,
+                                                                "required": [
+                                                                    "Number",
+                                                                    "Date"
+                                                                ],
+                                                                "properties": {
+                                                                    "Number": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "Date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "Customs": {
+                                                                        "type": "string",
+                                                                        "nullable": true
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "PropertyTaxNumber": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "Taxes": {
+                                                "type": "array",
+                                                "nullable": true,
+                                                "items": {
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "required": [
+                                                        "Name",
+                                                        "Amount"
+                                                    ],
+                                                    "properties": {
+                                                        "Name": {
+                                                            "type": "string"
+                                                        },
+                                                        "Rate": {
+                                                            "type": "number",
+                                                            "nullable": true
+                                                        },
+                                                        "Amount": {
+                                                            "type": "number"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                ]
+                            },
+                            "HidroYPetro": {
+                                "nullable": true,
+                                "oneOf": [
+                                    {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "Version": {
+                                                "type": "number"
+                                            },
+                                            "TypePermit": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "PermitNumber": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "HYPCode": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "SubProductHYP": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

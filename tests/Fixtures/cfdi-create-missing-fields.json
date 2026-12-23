@@ -1,0 +1,15 @@
+{
+    "status": 500,
+    "body": {
+        "Message": "Error.",
+        "ExceptionMessage": "RequiredIfAttribute: validation applied to GlobalInformation field failed.",
+        "ExceptionType": "System.ComponentModel.DataAnnotations.ValidationException",
+        "StackTrace": "…",
+        "InnerException": {
+            "Message": "Error.",
+            "ExceptionMessage": "Object reference not set to an instance of an object.",
+            "ExceptionType": "System.NullReferenceException",
+            "StackTrace": "…"
+        }
+    }
+}

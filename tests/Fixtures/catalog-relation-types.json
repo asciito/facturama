@@ -1,0 +1,17 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Name": "Nota de crédito de los documentos relacionados",
+            "Value": "01"
+        },
+        {
+            "Name": "Nota de débito de los documentos relacionados",
+            "Value": "02"
+        },
+        {
+            "Name": "Devolución de mercancía sobre facturas o traslados previos",
+            "Value": "03"
+        }
+    ]
+}

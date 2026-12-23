@@ -1,0 +1,194 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "FiscalRegime": {
+            "type": "string",
+            "nullable": true
+        },
+        "ComercialName": {
+            "type": "string",
+            "nullable": true
+        },
+        "Rfc": {
+            "type": "string",
+            "nullable": true
+        },
+        "TaxName": {
+            "type": "string",
+            "nullable": true
+        },
+        "Email": {
+            "type": "string",
+            "nullable": true
+        },
+        "OptionalEmail": {
+            "type": "string",
+            "nullable": true
+        },
+        "Phone": {
+            "type": "string",
+            "nullable": true
+        },
+        "TaxAddress": {
+            "nullable": true,
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "Street": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "ExteriorNumber": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "InteriorNumber": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Neighborhood": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "ZipCode": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Locality": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Municipality": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "State": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Country": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Id": {
+                            "type": "string",
+                            "nullable": true
+                        }
+                    }
+                }
+            ]
+        },
+        "IssuedIn": {
+            "nullable": true,
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "Street": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "ExteriorNumber": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "InteriorNumber": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Neighborhood": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "ZipCode": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Locality": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Municipality": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "State": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Country": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "Id": {
+                            "type": "string",
+                            "nullable": true
+                        }
+                    }
+                }
+            ]
+        },
+        "Csd": {
+            "nullable": true,
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "Certificate",
+                        "PrivateKey",
+                        "PrivateKeyPassword"
+                    ],
+                    "properties": {
+                        "Certificate": {
+                            "type": "string"
+                        },
+                        "PrivateKey": {
+                            "type": "string"
+                        },
+                        "PrivateKeyPassword": {
+                            "type": "string"
+                        }
+                    }
+                }
+            ]
+        },
+        "Fiel": {
+            "nullable": true,
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "Certificate",
+                        "PrivateKey",
+                        "PrivateKeyPassword"
+                    ],
+                    "properties": {
+                        "Certificate": {
+                            "type": "string"
+                        },
+                        "PrivateKey": {
+                            "type": "string"
+                        },
+                        "PrivateKeyPassword": {
+                            "type": "string"
+                        }
+                    }
+                }
+            ]
+        },
+        "PasswordSat": {
+            "type": "string",
+            "nullable": true
+        },
+        "UrlLogo": {
+            "type": "string",
+            "nullable": true
+        }
+    }
+}

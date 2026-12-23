@@ -1,0 +1,63 @@
+{
+    "name": "asciito/facturama",
+    "description": "A typed PHP client for the Facturama Multiemisor API (CFDI 4.0) over the HTTP client you choose: Laravel, Guzzle or any other PSR-18 client.",
+    "type": "library",
+    "keywords": [
+        "facturama",
+        "cfdi",
+        "cfdi-4.0",
+        "sat",
+        "mexico",
+        "invoicing",
+        "sdk"
+    ],
+    "license": "MIT",
+    "support": {
+        "issues": "https://github.com/asciito/facturama/issues",
+        "source": "https://github.com/asciito/facturama",
+        "security": "https://github.com/asciito/facturama/security/policy"
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^8.0",
+        "illuminate/http": "^13.0",
+        "laravel/pint": "^1.27",
+        "pestphp/pest": "^5.3",
+        "phpstan/phpstan": "^2.1",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.1"
+    },
+    "suggest": {
+        "illuminate/http": "To send the requests with the Laravel HTTP client through LaravelTransport.",
+        "psr/http-client": "To send the requests with Guzzle or any other PSR-18 client through Psr18Transport.",
+        "psr/http-factory": "The PSR-17 request and stream factories Psr18Transport needs."
+    },
+    "autoload": {
+        "psr-4": {
+            "Asciito\\Facturama\\": "src/"
+        }
+    },
+    "scripts": {
+        "spec": "@php bin/spec fetch",
+        "test": "pest --compact",
+        "lint": "pint --test",
+        "format": "pint",
+        "analyse": "phpstan analyse",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

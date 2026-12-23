@@ -1,0 +1,21 @@
+{
+    "status": 500,
+    "body": {
+        "Message": "Error.",
+        "ExceptionMessage": "Error al obtener los datos del PAC",
+        "ExceptionType": "System.Exception",
+        "StackTrace": null,
+        "InnerException": {
+            "Message": "Error.",
+            "ExceptionMessage": "Sin respuesta del PAC",
+            "ExceptionType": "CfdiSatProvider.Errors.PacException",
+            "StackTrace": null,
+            "InnerException": {
+                "Message": "Error.",
+                "ExceptionMessage": "Value cannot be null.\r\nParameter name: source",
+                "ExceptionType": "System.ArgumentNullException",
+                "StackTrace": null
+            }
+        }
+    }
+}

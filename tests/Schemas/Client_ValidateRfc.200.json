@@ -1,0 +1,26 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "Cancelado": {
+            "type": "boolean"
+        },
+        "MensajeError": {
+            "type": "string",
+            "nullable": true
+        },
+        "Rfc": {
+            "type": "string",
+            "nullable": true
+        },
+        "RfcLocalizado": {
+            "type": "boolean"
+        },
+        "Subcontratacion": {
+            "type": "boolean"
+        },
+        "UnidadSNCF": {
+            "type": "boolean"
+        }
+    }
+}

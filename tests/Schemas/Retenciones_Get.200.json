@@ -1,0 +1,475 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "FechaExp",
+        "CveRetenc",
+        "Emisor",
+        "Receptor",
+        "Periodo",
+        "Totales"
+    ],
+    "properties": {
+        "FolioInt": {
+            "type": "string",
+            "nullable": true
+        },
+        "FechaExp": {
+            "type": "string"
+        },
+        "CveRetenc": {
+            "type": "string"
+        },
+        "DescRetenc": {
+            "type": "string",
+            "nullable": true
+        },
+        "Emisor": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "RfcEmisor"
+                    ],
+                    "properties": {
+                        "RfcEmisor": {
+                            "type": "string"
+                        },
+                        "NomDenRazSocE": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "RegimenFiscalE": {
+                            "type": "string",
+                            "nullable": true
+                        },
+                        "CurpE": {
+                            "type": "string",
+                            "nullable": true
+                        }
+                    }
+                }
+            ]
+        },
+        "Receptor": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "Nacionalidad"
+                    ],
+                    "properties": {
+                        "Nacionalidad": {
+                            "type": "string"
+                        },
+                        "Nacional": {
+                            "nullable": true,
+                            "oneOf": [
+                                {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                        "RfcRecep"
+                                    ],
+                                    "properties": {
+                                        "RfcRecep": {
+                                            "type": "string"
+                                        },
+                                        "NomDenRazSocR": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "CurpR": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "DomicilioFiscalR": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        "Extranjero": {
+                            "nullable": true,
+                            "oneOf": [
+                                {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                        "NomDenRazSocR"
+                                    ],
+                                    "properties": {
+                                        "NumRegIdTrib": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "NomDenRazSocR": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "Periodo": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "MesIni",
+                        "MesFin",
+                        "Ejerc"
+                    ],
+                    "properties": {
+                        "MesIni": {
+                            "type": "integer"
+                        },
+                        "MesFin": {
+                            "type": "integer"
+                        },
+                        "Ejerc": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            ]
+        },
+        "Totales": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "MontoTotOperacion",
+                        "MontoTotGrav",
+                        "MontoTotExent",
+                        "MontoTotRet"
+                    ],
+                    "properties": {
+                        "MontoTotOperacion": {
+                            "type": "number"
+                        },
+                        "MontoTotGrav": {
+                            "type": "number"
+                        },
+                        "MontoTotExent": {
+                            "type": "number"
+                        },
+                        "MontoTotRet": {
+                            "type": "number"
+                        },
+                        "ImpRetenidos": {
+                            "type": "array",
+                            "nullable": true,
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "MontoRet",
+                                    "TipoPagoRet"
+                                ],
+                                "properties": {
+                                    "BaseRet": {
+                                        "type": "number",
+                                        "nullable": true
+                                    },
+                                    "Impuesto": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "MontoRet": {
+                                        "type": "number"
+                                    },
+                                    "TipoPagoRet": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "Complemento": {
+            "nullable": true,
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "ServiciosPlataformasTecnologicas": {
+                            "nullable": true,
+                            "oneOf": [
+                                {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                        "Servicios",
+                                        "Periodicidad",
+                                        "NumServ",
+                                        "MontToServSIva",
+                                        "TotalIvaTrasladado",
+                                        "TotalIvaRetenido",
+                                        "TotalIsrRetenido",
+                                        "DifIvaEntregadoPrestServ",
+                                        "MonTotalporUsoPlataforma"
+                                    ],
+                                    "properties": {
+                                        "Servicios": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "additionalProperties": false,
+                                                "required": [
+                                                    "FormaPagoServ",
+                                                    "TipoDeServ",
+                                                    "FechaServ",
+                                                    "PrecioServSinIva"
+                                                ],
+                                                "properties": {
+                                                    "ImpuestosTrasladadosdelServicio": {
+                                                        "nullable": true,
+                                                        "oneOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "additionalProperties": false,
+                                                                "required": [
+                                                                    "Base",
+                                                                    "Impuesto",
+                                                                    "TasaCuota",
+                                                                    "Importe"
+                                                                ],
+                                                                "properties": {
+                                                                    "Base": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "Impuesto": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "TasaCuota": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "Importe": {
+                                                                        "type": "number"
+                                                                    }
+                                                                }
+                                                            }
+                                                        ]
+                                                    },
+                                                    "ContribucionGubernamental": {
+                                                        "nullable": true,
+                                                        "oneOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "additionalProperties": false,
+                                                                "required": [
+                                                                    "ImpContrib",
+                                                                    "EntidadDondePagaLaContribucion"
+                                                                ],
+                                                                "properties": {
+                                                                    "ImpContrib": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "EntidadDondePagaLaContribucion": {
+                                                                        "type": "string"
+                                                                    }
+                                                                }
+                                                            }
+                                                        ]
+                                                    },
+                                                    "ComisionDelServicio": {
+                                                        "nullable": true,
+                                                        "oneOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "additionalProperties": false,
+                                                                "required": [
+                                                                    "Importe"
+                                                                ],
+                                                                "properties": {
+                                                                    "Base": {
+                                                                        "type": "number",
+                                                                        "nullable": true
+                                                                    },
+                                                                    "Porcentaje": {
+                                                                        "type": "number",
+                                                                        "nullable": true
+                                                                    },
+                                                                    "Importe": {
+                                                                        "type": "number"
+                                                                    }
+                                                                }
+                                                            }
+                                                        ]
+                                                    },
+                                                    "FormaPagoServ": {
+                                                        "type": "string"
+                                                    },
+                                                    "TipoDeServ": {
+                                                        "type": "string"
+                                                    },
+                                                    "SubTipServ": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "RfcTerceroAutorizado": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "FechaServ": {
+                                                        "type": "string"
+                                                    },
+                                                    "PrecioServSinIva": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "Periodicidad": {
+                                            "type": "string"
+                                        },
+                                        "NumServ": {
+                                            "type": "integer"
+                                        },
+                                        "MontToServSIva": {
+                                            "type": "number"
+                                        },
+                                        "TotalIvaTrasladado": {
+                                            "type": "number"
+                                        },
+                                        "TotalIvaRetenido": {
+                                            "type": "number"
+                                        },
+                                        "TotalIsrRetenido": {
+                                            "type": "number"
+                                        },
+                                        "DifIvaEntregadoPrestServ": {
+                                            "type": "number"
+                                        },
+                                        "MonTotalporUsoPlataforma": {
+                                            "type": "number"
+                                        },
+                                        "MonTotalContribucionGubernamental": {
+                                            "type": "number",
+                                            "nullable": true
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        "TimbreFiscalDigital": {
+                            "nullable": true,
+                            "oneOf": [
+                                {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "Version": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "UUID": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "FechaTimbrado": {
+                                            "type": "string"
+                                        },
+                                        "SelloCFD": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "NoCertificadoSAT": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "SelloSAT": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "RfcProvCertif": {
+                                            "type": "string",
+                                            "nullable": true
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        "Intereses": {
+                            "nullable": true,
+                            "oneOf": [
+                                {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "Version": {
+                                            "type": "string",
+                                            "nullable": true
+                                        },
+                                        "SistFinanciero": {
+                                            "type": "integer",
+                                            "enum": [
+                                                0,
+                                                1
+                                            ]
+                                        },
+                                        "RetiroAORESRetInt": {
+                                            "type": "integer",
+                                            "enum": [
+                                                0,
+                                                1
+                                            ]
+                                        },
+                                        "OperFinancDerivad": {
+                                            "type": "integer",
+                                            "enum": [
+                                                0,
+                                                1
+                                            ]
+                                        },
+                                        "MontIntNominal": {
+                                            "type": "number"
+                                        },
+                                        "MontIntReal": {
+                                            "type": "number"
+                                        },
+                                        "Perdida": {
+                                            "type": "number"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "Id": {
+            "type": "string",
+            "nullable": true
+        },
+        "CadenaOriginal": {
+            "type": "string",
+            "nullable": true
+        },
+        "IsCanceled": {
+            "type": "boolean"
+        },
+        "Sello": {
+            "type": "string",
+            "nullable": true
+        },
+        "LugarExpRetenc": {
+            "type": "string",
+            "nullable": true
+        }
+    }
+}

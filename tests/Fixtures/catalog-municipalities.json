@@ -1,0 +1,20 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "State": "JAL",
+            "Name": "Acatic",
+            "Value": "001"
+        },
+        {
+            "State": "JAL",
+            "Name": "Acatlán de Juárez",
+            "Value": "002"
+        },
+        {
+            "State": "JAL",
+            "Name": "Ahualulco de Mercado",
+            "Value": "003"
+        }
+    ]
+}

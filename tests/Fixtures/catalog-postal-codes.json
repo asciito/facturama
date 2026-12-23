@@ -1,0 +1,12 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "StateCode": "NLE",
+            "MunicipalityCode": "039",
+            "LocationCode": "07",
+            "Name": "64000",
+            "Value": "64000"
+        }
+    ]
+}

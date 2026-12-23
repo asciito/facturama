@@ -1,0 +1,6 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "No fue posible sellar el cfdi: El certificado no puede ser nulo o estar vacio"
+    }
+}

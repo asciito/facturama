@@ -1,0 +1,9 @@
+{
+    "status": 200,
+    "body": {
+        "Plan": "API",
+        "CurrentFolios": "1000",
+        "CreationDate": "2026-01-01T00:00:00",
+        "ExpirationDate": "2027-01-01T00:00:00"
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "ContentEncoding": {
+            "type": "string",
+            "nullable": true
+        },
+        "ContentType": {
+            "type": "string",
+            "nullable": true
+        },
+        "ContentLength": {
+            "type": "integer"
+        },
+        "Content": {
+            "type": "string",
+            "nullable": true
+        }
+    }
+}

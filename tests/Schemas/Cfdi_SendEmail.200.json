@@ -1,0 +1,13 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "msj": {
+            "type": "string",
+            "nullable": true
+        },
+        "success": {
+            "type": "boolean"
+        }
+    }
+}

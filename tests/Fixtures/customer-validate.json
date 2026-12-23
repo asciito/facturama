@@ -1,0 +1,10 @@
+{
+    "status": 200,
+    "body": {
+        "ExistRfc": true,
+        "MatchName": true,
+        "MatchZipCode": true,
+        "MatchFiscalRegime": true,
+        "IsValid": true
+    }
+}

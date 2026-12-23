@@ -1,0 +1,1269 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+| Facturama OpenAPI spec tools.
+|
+|   bin/spec fetch             download the public spec, only if it is the one spec/VERSION pins
+|   bin/spec fetch --update    accept the spec published now and pin it in spec/VERSION
+|   bin/spec fetch --check     only say whether the published spec is the pinned one
+|   bin/spec docs <directory>  write a Markdown reference of the API into a directory
+|   bin/spec scaffold          add the shell of every operation without a method
+|   bin/spec fixtures          write tests/Schemas/ with the schema of each JSON answer
+|
+| Needs only PHP and ext-json. The spec is public: no credentials are sent.
+| It belongs to Facturama, so git ignores spec/openapi.json.
+*/
+
+const SPEC_URL = 'https://facturama.mintlify.site/api-reference/openapi.json';
+const VERBS = ['get', 'post', 'put', 'patch', 'delete'];
+
+/*
+| Tag of the spec => file name of its endpoints file. The order is the order of
+| the index.
+*/
+const GROUPS = [
+    'API-Lite' => 'api-lite',
+    'Factura / CFDI' => 'cfdi',
+    'Validación de RFC' => 'validacion-rfc',
+    'Retenciones' => 'retenciones',
+    'Mi cuenta' => 'mi-cuenta',
+    'Catálogos SAT' => 'catalogos-sat',
+    'Clientes' => 'clientes',
+    'Productos o Servicios' => 'productos',
+];
+
+/*
+| Implemented operations with no answer recorded in the sandbox: operationId
+| => why, one line in English. An operation is validated when
+| tests/Schemas/recorded.php has an answer for it; the others must be here.
+*/
+const NOT_VALIDATED = [
+    'TaxEntity_Update' => 'it would change the tax profile of the test account',
+    'TaxEntity_UploadImageLogo' => 'it would change the logo of the test account',
+    'TaxEntity_UploadCsd' => 'it would change the CSD of the test account',
+    'TaxEntity_UploadFiel' => 'it would change the FIEL of the test account',
+    'BranchOffice_Post' => 'it would change the test account (a branch office cannot be deleted)',
+    'BranchOffice_Put' => 'it would change the test account (a branch office cannot be deleted)',
+    'Cfdisv3_Post' => 'the API Web cannot stamp in the test account: its tax profile has no CSD',
+    'Cfdi_Get' => 'the API Web cannot stamp in the test account: its tax profile has no CSD',
+    'Cfdi_Delete' => 'the API Web cannot stamp in the test account: its tax profile has no CSD',
+    'Cfdi_SendEmail' => 'it would send an email',
+    'Client_ValidateRfc' => 'the sandbox answers 500 (no answer from the PAC)',
+    'CsdsLite_Delete' => 'deleting the only test CSD would stop stamping in the sandbox',
+];
+
+/*
+| A warning the shell of an operation carries in its PHPDoc.
+*/
+const WARNINGS = [
+    'CsdsLite_GetAll' => 'Facturama answers with the private key and the password of every CSD: never log, store nor show the answer.',
+    'CsdsLite_Get' => 'Facturama answers with the private key and the password of the CSD: never log, store nor show the answer.',
+];
+
+/*
+| Operations the SDK refuses to implement on purpose, because no answer of the
+| SDK may carry a secret: their method stays a shell for good. operationId =>
+| the reason, one line in English.
+*/
+const REFUSED = [
+    'CsdsLite_GetAll' => 'it answers the private key and the password of every CSD',
+    'CsdsLite_Get' => 'it answers the private key and the password of the CSD',
+];
+
+/*
+| Methods of Resource a resource cannot declare.
+*/
+const RESERVED_METHODS = ['__construct', 'send'];
+
+/*
+| The keywords a response schema in tests/Schemas/ keeps (the ones
+| tests/SchemaValidator.php checks) and the ones it drops (they describe what
+| is sent). Any other keyword stops bin/spec fixtures, so a new one in the
+| spec is never lost in silence.
+*/
+const SCHEMA_KEPT = ['type', 'nullable', 'required', 'properties', 'items', 'enum', 'additionalProperties', 'oneOf', 'anyOf', 'allOf'];
+const SCHEMA_DROPPED = ['format', 'pattern', 'minLength', 'maxLength', 'minimum', 'maximum', 'description', 'title', 'x-enumNames', 'x-abstract'];
+
+$packageDir = dirname(__DIR__);
+$command = $argv[1] ?? '';
+$flags = array_slice($argv, 2);
+
+exit(match ($command) {
+    'fetch' => fetchSpec($packageDir, in_array('--check', $flags, true), in_array('--update', $flags, true)),
+    'docs' => isset($flags[0]) ? writeDocs($packageDir, $flags[0]) : fail('Usage: bin/spec docs <directory>'),
+    'scaffold' => scaffold($packageDir),
+    'fixtures' => writeSchemas($packageDir),
+    default => fail('Usage: bin/spec fetch [--check|--update] | docs <directory> | scaffold | fixtures'),
+});
+
+function fail(string $message): int
+{
+    fwrite(STDERR, $message."\n");
+
+    return 1;
+}
+
+function fetchSpec(string $packageDir, bool $checkOnly, bool $update): int
+{
+    $context = stream_context_create(['http' => ['timeout' => 60, 'header' => "Accept: application/json\r\n"]]);
+    $body = @file_get_contents(SPEC_URL, false, $context);
+
+    if ($body === false) {
+        return fail('Could not download '.SPEC_URL);
+    }
+
+    $spec = json_decode($body, true);
+
+    if (! is_array($spec) || ! isset($spec['openapi'], $spec['paths'])) {
+        return fail('The download is not an OpenAPI document.');
+    }
+
+    $hash = hash('sha256', $body);
+    $current = readVersion($packageDir)['sha256'] ?? null;
+
+    if ($checkOnly) {
+        echo $current === $hash ? "The published spec has not changed.\n" : "The published spec changed.\n";
+
+        return $current === $hash ? 0 : 1;
+    }
+
+    if (! $update && $current !== $hash) {
+        return fail(
+            "The published spec does not match the sha256 of spec/VERSION; nothing was written.\n"
+            .'Expected: '.($current ?? 'none')."\nDownloaded: {$hash}\n"
+            .'To accept the new spec, run bin/spec fetch --update and review the change.',
+        );
+    }
+
+    if (! is_dir($packageDir.'/spec') && ! mkdir($packageDir.'/spec', 0755, true)) {
+        return fail('Could not create spec/.');
+    }
+
+    if (file_put_contents($packageDir.'/spec/openapi.json', $body) === false) {
+        return fail('Could not write spec/openapi.json.');
+    }
+
+    if ($update) {
+        file_put_contents(
+            $packageDir.'/spec/VERSION',
+            'fetched: '.gmdate('Y-m-d')."\nsha256: {$hash}\nversion: ".($spec['info']['version'] ?? 'v1')."\n",
+        );
+    }
+
+    echo 'Saved spec/openapi.json ('.strlen($body)." bytes).\n";
+
+    return 0;
+}
+
+/**
+ * @return array<string, string>
+ */
+function readVersion(string $packageDir): array
+{
+    $version = [];
+
+    foreach (@file($packageDir.'/spec/VERSION', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+        [$key, $value] = array_pad(explode(': ', $line, 2), 2, '');
+        $version[$key] = $value;
+    }
+
+    return $version;
+}
+
+/**
+ * Writes the shell of every unique operation that no #[Endpoint] of
+ * src/Resources/ declares yet, in the resource and method spec/names.php
+ * gives it. It only adds: an existing method is never changed. When any
+ * operation cannot be scaffolded, nothing is written.
+ */
+function scaffold(string $packageDir): int
+{
+    $specFile = $packageDir.'/spec/openapi.json';
+    $namesFile = $packageDir.'/spec/names.php';
+
+    if (! is_file($specFile) || ! is_file($namesFile)) {
+        return fail('spec/openapi.json (run bin/spec fetch) or spec/names.php is missing.');
+    }
+
+    $spec = json_decode((string) file_get_contents($specFile), true, 512, JSON_THROW_ON_ERROR);
+    $operations = collectOperations($spec)['unique'];
+    $names = require $namesFile;
+
+    $missing = array_diff(array_keys($operations), array_keys($names));
+    $unknown = array_diff(array_keys($names), array_keys($operations));
+
+    if ($missing !== [] || $unknown !== []) {
+        return fail(
+            "spec/names.php does not match the spec; nothing was written.\n"
+            .'Missing: '.implode(', ', $missing)."\nNot in the spec: ".implode(', ', $unknown),
+        );
+    }
+
+    $sources = resourceSources($packageDir);
+    $declared = array_column(resourceMethods($sources), 'operationId');
+    $shells = [];
+    $added = [];
+    $problems = [];
+
+    foreach ($operations as $id => $operation) {
+        if (in_array($id, $declared, true)) {
+            continue;
+        }
+
+        [$resource, $method] = $names[$id];
+
+        if (preg_match('/^[A-Z][A-Za-z0-9]*$/', $resource) !== 1 || preg_match('/^[a-z][A-Za-z0-9]*$/', $method) !== 1) {
+            $problems[] = "{$id}: {$resource}::{$method} is not a valid class and method name.";
+        } elseif (
+            in_array(strtolower($method), RESERVED_METHODS, true)
+            || preg_match('/function\s+'.$method.'\s*\(/i', $sources[$resource] ?? '') === 1
+            || isset($shells[$resource][strtolower($method)])
+        ) {
+            $problems[] = "{$id}: {$resource} already has a method {$method}().";
+        } else {
+            $shells[$resource][strtolower($method)] = renderShell($id, $operation, $method, $spec['components']['schemas'] ?? [], $problems);
+            $added[] = "Added {$resource}::{$method} ({$id})";
+        }
+    }
+
+    if ($problems !== []) {
+        return fail("Nothing was written:\n".implode("\n", $problems));
+    }
+
+    foreach ($shells as $resource => $methods) {
+        file_put_contents(
+            "{$packageDir}/src/Resources/{$resource}.php",
+            addShells($sources[$resource] ?? newResource($resource), array_values($methods)),
+        );
+    }
+
+    echo $added === [] ? "Nothing to add.\n" : implode("\n", $added)."\n";
+
+    return 0;
+}
+
+/**
+ * @return array<string, string> The source of each resource, by class name.
+ */
+function resourceSources(string $packageDir): array
+{
+    $sources = [];
+
+    foreach (glob($packageDir.'/src/Resources/*.php') ?: [] as $file) {
+        $sources[basename($file, '.php')] = (string) file_get_contents($file);
+    }
+
+    ksort($sources);
+
+    return $sources;
+}
+
+/**
+ * Every method of the resources that declares an #[Endpoint], read from
+ * their source: its operationId, if it has one, and whether it is still a
+ * shell (its body throws NotImplementedException).
+ *
+ * @param  array<string, string>  $sources
+ * @return list<array{resource: string, method: string, operationId: string|null, shell: bool}>
+ */
+function resourceMethods(array $sources): array
+{
+    $methods = [];
+
+    foreach ($sources as $resource => $source) {
+        preg_match_all(
+            '/#\[Endpoint\(\'[A-Z]+\', \'[^\']*\'(?:, \'(\w+)\')?.*\]\n\s*public function (\w+)\(/',
+            $source,
+            $matches,
+            PREG_SET_ORDER | PREG_OFFSET_CAPTURE,
+        );
+
+        foreach ($matches as $match) {
+            $end = strpos($source, "\n    }\n", $match[0][1]);
+            $body = substr($source, $match[0][1], $end === false ? null : $end - $match[0][1]);
+
+            $methods[] = [
+                'resource' => $resource,
+                'method' => $match[2][0],
+                'operationId' => $match[1][1] >= 0 ? $match[1][0] : null,
+                'shell' => str_contains($body, 'NotImplementedException::for('),
+            ];
+        }
+    }
+
+    return $methods;
+}
+
+/**
+ * The shell of one operation, indented for its class: the #[Endpoint], the
+ * PHPDoc and the signature come from the spec, and the body throws.
+ *
+ * @param  list<string>  $problems  Gets why the operation cannot be scaffolded.
+ */
+function renderShell(string $id, array $operation, string $method, array $schemas, array &$problems): string
+{
+    $verb = $operation['verb'];
+    $path = $operation['path'];
+    preg_match_all('/\{([^}]+)\}/', $path, $matches);
+    $pathParameters = $matches[1];
+    $query = [];
+
+    foreach ($pathParameters as $name) {
+        if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+            $problems[] = "{$id}: the path parameter {$name} is not a valid PHP variable name.";
+        }
+    }
+
+    foreach ($operation['parameters'] ?? [] as $parameter) {
+        if ($parameter['in'] === 'query') {
+            $query[$parameter['name']] = $parameter;
+        } elseif ($parameter['in'] !== 'path') {
+            $problems[] = "{$id}: the parameter {$parameter['name']} goes in the {$parameter['in']}.";
+        }
+    }
+
+    $body = null;
+
+    if (isset($operation['requestBody'])) {
+        $content = $operation['requestBody']['content'] ?? [];
+        $body = array_keys($content) === ['application/json'] ? objectSchema($content['application/json']['schema'] ?? [], $schemas) : null;
+
+        if ($body === null) {
+            $problems[] = "{$id}: the body is not a JSON object with properties.";
+
+            return '';
+        }
+
+        $collisions = array_intersect(array_keys($body['properties']), array_keys($query));
+
+        if ($collisions !== []) {
+            $problems[] = "{$id}: the body keys [".implode(', ', $collisions).'] are also query keys.';
+
+            return '';
+        }
+    }
+
+    $entries = [];
+    $defaults = [];
+
+    foreach ($query as $name => $parameter) {
+        $entries[] = shapeKey($name, $parameter['required'] ?? false).': '.phpType($parameter['schema'] ?? [], "{$id} {$name}", $problems);
+
+        if (array_key_exists('default', $parameter['schema'] ?? [])) {
+            $defaults[] = var_export($name, true).' => '.exportValue($parameter['schema']['default'], "{$id} {$name}", $problems);
+        }
+    }
+
+    foreach ($body['properties'] ?? [] as $name => $property) {
+        $entries[] = shapeKey($name, in_array($name, $body['required'], true)).': '.phpType($property, "{$id} {$name}", $problems);
+    }
+
+    $arguments = array_map(fn (string $name) => "string \${$name}", $pathParameters);
+
+    if ($entries !== []) {
+        $optional = $body === null && array_filter($query, fn (array $parameter) => $parameter['required'] ?? false) === [];
+        $arguments[] = 'array $options'.($optional ? ' = []' : '');
+    }
+
+    $attribute = array_filter([
+        var_export($verb, true),
+        var_export($path, true),
+        var_export($id, true),
+        $query === [] ? null : 'query: ['.implode(', ', array_map(fn (string $name) => var_export($name, true), array_keys($query))).']',
+        $verb === 'GET' ? null : 'retry: false',
+    ]);
+
+    $doc = [];
+
+    foreach ([text($operation['summary'] ?? ''), WARNINGS[$id] ?? ''] as $paragraph) {
+        if (trim($paragraph) !== '') {
+            foreach (explode("\n", $paragraph) as $line) {
+                array_push($doc, ...explode("\n", wordwrap($line, 76)));
+            }
+
+            $doc[] = '';
+        }
+    }
+
+    if ($entries !== []) {
+        $shape = 'array{'.implode(', ', $entries).'}';
+
+        if (strlen($shape) > 90) {
+            $doc[] = '@param  array{';
+            array_push($doc, ...array_map(fn (string $entry) => "    {$entry},", $entries));
+            $doc[] = '}  $options';
+        } else {
+            $doc[] = "@param  {$shape}  \$options";
+        }
+    }
+
+    $doc[] = trim('@return mixed '.implode(', ', responseTypes($operation)));
+
+    $out = "    /**\n";
+
+    foreach ($doc as $line) {
+        $out .= $line === '' ? "     *\n" : '     * '.str_replace('*/', '*\/', $line)."\n";
+    }
+
+    $out .= "     */\n    #[Endpoint(".implode(', ', $attribute).")]\n";
+    $out .= "    public function {$method}(".implode(', ', $arguments)."): mixed\n    {\n";
+
+    if ($defaults !== []) {
+        $out .= '        $options = array_merge(['.implode(', ', $defaults)."], \$options);\n\n";
+    }
+
+    $out .= '        throw NotImplementedException::for('.var_export($id, true).', '.var_export($verb, true).', '.var_export($path, true).");\n";
+
+    return $out."    }\n";
+}
+
+/**
+ * The properties of a body schema and the required ones: through a $ref, a
+ * oneOf or anyOf of a single schema, and the parts of an allOf. Null when the
+ * body is not an object with properties.
+ *
+ * @return array{properties: array<string, array<string, mixed>>, required: list<string>}|null
+ */
+function objectSchema(array $schema, array $schemas): ?array
+{
+    if (isset($schema['$ref'])) {
+        return objectSchema($schemas[basename($schema['$ref'])] ?? [], $schemas);
+    }
+
+    $alternatives = $schema['oneOf'] ?? $schema['anyOf'] ?? null;
+
+    if ($alternatives !== null) {
+        return count($alternatives) === 1 ? objectSchema($alternatives[0], $schemas) : null;
+    }
+
+    $properties = $schema['properties'] ?? [];
+    $required = $schema['required'] ?? [];
+
+    foreach ($schema['allOf'] ?? [] as $part) {
+        $resolved = objectSchema($part, $schemas);
+
+        if ($resolved === null) {
+            return null;
+        }
+
+        $properties += $resolved['properties'];
+        $required = [...$required, ...$resolved['required']];
+    }
+
+    if ($properties === [] || ($schema['type'] ?? 'object') !== 'object') {
+        return null;
+    }
+
+    return ['properties' => $properties, 'required' => array_values(array_unique($required))];
+}
+
+/**
+ * The PHP type of a parameter or a body property in the array shape of the
+ * options.
+ *
+ * @param  list<string>  $problems
+ */
+function phpType(array $schema, string $field, array &$problems): string
+{
+    if (isset($schema['$ref']) || isset($schema['oneOf']) || isset($schema['anyOf']) || isset($schema['allOf'])) {
+        return 'array<string, mixed>';
+    }
+
+    $type = match ($schema['type'] ?? null) {
+        'integer' => 'int',
+        'number' => 'float',
+        'boolean' => 'bool',
+        'string' => 'string',
+        'array' => 'list<mixed>',
+        'object' => 'array<string, mixed>',
+        default => null,
+    };
+
+    if ($type === null) {
+        $problems[] = "{$field}: the spec gives it no type.";
+    }
+
+    return $type ?? 'mixed';
+}
+
+function shapeKey(string $name, bool $required): string
+{
+    $key = preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) === 1 ? $name : var_export($name, true);
+
+    return $required ? $key : "{$key}?";
+}
+
+/**
+ * @param  list<string>  $problems
+ */
+function exportValue(mixed $value, string $field, array &$problems): string
+{
+    if (is_array($value) || is_object($value)) {
+        $problems[] = "{$field}: its default is not a scalar.";
+    }
+
+    return $value === null ? 'null' : var_export($value, true);
+}
+
+/**
+ * Each documented response of an operation as "<schema> (<code>)", or
+ * "(<code>)" when it has no schema.
+ *
+ * @return list<string>
+ */
+function responseTypes(array $operation): array
+{
+    $responses = [];
+
+    foreach ($operation['responses'] ?? [] as $code => $response) {
+        $types = [];
+
+        foreach ($response['content'] ?? [] as $content) {
+            if (isset($content['schema'])) {
+                $types[] = responseType($content['schema']);
+            }
+        }
+
+        $types = array_values(array_unique($types));
+        $responses[] = ($types === [] ? '' : implode(' or ', $types).' ')."({$code})";
+    }
+
+    return $responses;
+}
+
+function responseType(array $schema): string
+{
+    if (isset($schema['$ref'])) {
+        return basename($schema['$ref']);
+    }
+
+    foreach (['oneOf', 'anyOf', 'allOf'] as $key) {
+        if (isset($schema[$key])) {
+            return implode($key === 'allOf' ? ' & ' : ' or ', array_map('responseType', $schema[$key]));
+        }
+    }
+
+    $type = $schema['type'] ?? 'object';
+
+    return match (true) {
+        $type === 'array' => 'list<'.responseType($schema['items'] ?? []).'>',
+        $type === 'string' && ($schema['format'] ?? null) === 'binary' => 'binary',
+        default => $type,
+    };
+}
+
+/**
+ * The source of a resource with its shells added before the closing brace
+ * of the class, and the import of NotImplementedException when it lacks it.
+ *
+ * @param  list<string>  $shells
+ */
+function addShells(string $source, array $shells): string
+{
+    $import = 'use Asciito\\Facturama\\Exceptions\\NotImplementedException;';
+
+    if (! str_contains($source, $import)) {
+        preg_match_all('/^use [^;]+;$/m', $source, $matches, PREG_OFFSET_CAPTURE);
+        $at = null;
+
+        foreach ($matches[0] as [$line, $offset]) {
+            if (strcasecmp($line, $import) > 0) {
+                $at = $offset;
+
+                break;
+            }
+        }
+
+        if ($at === null) {
+            $last = end($matches[0]);
+            $at = $last === false ? strpos($source, "\n\n", (int) strpos($source, 'namespace ')) + 2 : $last[1] + strlen($last[0]) + 1;
+        }
+
+        $source = substr_replace($source, $import."\n", $at, 0);
+    }
+
+    $before = rtrim(substr($source, 0, (int) strrpos($source, '}')));
+
+    return $before.(str_ends_with($before, '{') ? "\n" : "\n\n").implode("\n", $shells)."}\n";
+}
+
+function newResource(string $resource): string
+{
+    $words = strtolower((string) preg_replace('/(?<!^)[A-Z]/', ' $0', $resource));
+
+    return <<<PHP
+        <?php
+
+        namespace Asciito\\Facturama\\Resources;
+
+        use Asciito\\Facturama\\Attributes\\Endpoint;
+        use Asciito\\Facturama\\Exceptions\\NotImplementedException;
+        use Asciito\\Facturama\\Resource;
+
+        /**
+         * Facturama calls on {$words}.
+         */
+        final class {$resource} extends Resource
+        {
+        }
+
+        PHP;
+}
+
+/**
+ * Writes index.md, endpoints/ and schemas/ into $reference, and removes the
+ * Markdown files those two folders already had.
+ */
+function writeDocs(string $packageDir, string $reference): int
+{
+    $specFile = $packageDir.'/spec/openapi.json';
+
+    if (! is_file($specFile)) {
+        return fail('spec/openapi.json is missing: run bin/spec fetch first.');
+    }
+
+    $spec = json_decode((string) file_get_contents($specFile), true, 512, JSON_THROW_ON_ERROR);
+
+    $operations = collectOperations($spec);
+    $schemas = $spec['components']['schemas'] ?? [];
+
+    foreach (['endpoints', 'schemas'] as $directory) {
+        if (! is_dir("{$reference}/{$directory}")) {
+            mkdir("{$reference}/{$directory}", 0755, true);
+        }
+
+        foreach (glob("{$reference}/{$directory}/*.md") ?: [] as $stale) {
+            unlink($stale);
+        }
+    }
+
+    $sdk = [];
+
+    foreach (resourceMethods(resourceSources($packageDir)) as $method) {
+        if ($method['operationId'] !== null) {
+            $sdk[$method['operationId']][] = $method;
+        }
+    }
+
+    file_put_contents("{$reference}/index.md", renderIndex($spec, $operations, $schemas, readVersion($packageDir), $sdk));
+
+    foreach (GROUPS as $tag => $file) {
+        $own = array_filter($operations['unique'], fn (array $operation) => $operation['tag'] === $tag);
+        file_put_contents("{$reference}/endpoints/{$file}.md", renderGroup($tag, $own, $operations['aliases'], $sdk));
+    }
+
+    $usedBy = collectUsage($operations, $schemas);
+    $groups = array_map(fn (array $operation) => GROUPS[$operation['tag']], $operations['unique']);
+
+    foreach ($schemas as $name => $schema) {
+        file_put_contents("{$reference}/schemas/{$name}.md", renderSchema($name, $schema, $usedBy[$name] ?? ['operations' => [], 'schemas' => []], $groups));
+    }
+
+    echo count($operations['unique']).' operations, '.count($schemas)." schemas written.\n";
+
+    return 0;
+}
+
+/**
+ * Writes tests/Schemas/<operationId>.<code>.json for each 200 or 204 answer
+ * with a JSON schema of each unique operation, every $ref resolved in place,
+ * and removes the schemas no answer has any more. A file is only rewritten
+ * when its bytes change.
+ */
+function writeSchemas(string $packageDir): int
+{
+    $specFile = $packageDir.'/spec/openapi.json';
+
+    if (! is_file($specFile)) {
+        return fail('spec/openapi.json is missing: run bin/spec fetch first.');
+    }
+
+    $spec = json_decode((string) file_get_contents($specFile), true, 512, JSON_THROW_ON_ERROR);
+    $components = $spec['components']['schemas'] ?? [];
+    $directory = $packageDir.'/tests/Schemas';
+    $files = [];
+    $problems = [];
+
+    foreach (collectOperations($spec)['unique'] as $id => $operation) {
+        foreach (['200', '204'] as $code) {
+            $schema = $operation['responses'][$code]['content']['application/json']['schema'] ?? null;
+
+            if ($schema !== null) {
+                $resolved = responseSchema($schema, $components, [], "{$id}.{$code}", $problems);
+                $files["{$id}.{$code}.json"] = json_encode($resolved, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+            }
+        }
+    }
+
+    if ($problems !== []) {
+        return fail("Nothing was written:\n".implode("\n", array_unique($problems)));
+    }
+
+    if (! is_dir($directory)) {
+        mkdir($directory, 0755, true);
+    }
+
+    foreach (glob("{$directory}/*.json") ?: [] as $stale) {
+        if (! isset($files[basename($stale)])) {
+            unlink($stale);
+        }
+    }
+
+    foreach ($files as $name => $contents) {
+        if (! is_file("{$directory}/{$name}") || file_get_contents("{$directory}/{$name}") !== $contents) {
+            file_put_contents("{$directory}/{$name}", $contents);
+        }
+    }
+
+    echo count($files)." schemas written.\n";
+
+    return 0;
+}
+
+/**
+ * A schema with every $ref replaced by the schema it names and only the
+ * kept keywords, in the order of the spec. A $ref to a schema already being
+ * resolved on the way down becomes {"x-recursive": "<Name>"}.
+ *
+ * @param  list<string>  $resolving
+ * @param  list<string>  $problems
+ */
+function responseSchema(array $schema, array $components, array $resolving, string $at, array &$problems): array|stdClass
+{
+    if (isset($schema['$ref'])) {
+        $name = basename($schema['$ref']);
+
+        if (in_array($name, $resolving, true)) {
+            return ['x-recursive' => $name];
+        }
+
+        if (! isset($components[$name])) {
+            $problems[] = "{$at}: {$schema['$ref']} is not in the spec.";
+
+            return new stdClass;
+        }
+
+        return responseSchema($components[$name], $components, [...$resolving, $name], $at, $problems);
+    }
+
+    $kept = [];
+
+    foreach ($schema as $keyword => $value) {
+        if (in_array($keyword, SCHEMA_DROPPED, true)) {
+            continue;
+        }
+
+        if (! in_array($keyword, SCHEMA_KEPT, true)) {
+            $problems[] = "{$at}: the keyword {$keyword} is unknown.";
+
+            continue;
+        }
+
+        $kept[$keyword] = match ($keyword) {
+            'properties' => (object) array_map(fn (array $property) => responseSchema($property, $components, $resolving, $at, $problems), $value),
+            'items' => responseSchema($value, $components, $resolving, $at, $problems),
+            'additionalProperties' => is_array($value) ? responseSchema($value, $components, $resolving, $at, $problems) : $value,
+            'oneOf', 'anyOf', 'allOf' => array_map(fn (array $part) => responseSchema($part, $components, $resolving, $at, $problems), $value),
+            default => $value,
+        };
+    }
+
+    return $kept === [] ? new stdClass : $kept;
+}
+
+/**
+ * Splits the spec in unique operations and aliases. An operation is an alias
+ * when its operationId ends in digits and the same id without them exists
+ * (`Cfdi_Get2` is `Cfdi_Get` under another path).
+ *
+ * @return array{unique: array<string, array<string, mixed>>, aliases: array<string, list<array<string, mixed>>>}
+ */
+function collectOperations(array $spec): array
+{
+    $all = [];
+
+    foreach ($spec['paths'] as $path => $item) {
+        foreach (VERBS as $verb) {
+            if (isset($item[$verb])) {
+                $all[$item[$verb]['operationId']] = $item[$verb] + ['verb' => strtoupper($verb), 'path' => $path];
+            }
+        }
+    }
+
+    $unique = [];
+    $aliases = [];
+
+    foreach ($all as $id => $operation) {
+        $base = preg_replace('/\d+$/', '', $id);
+
+        if ($base !== $id && isset($all[$base])) {
+            $aliases[$base][] = $operation;
+        } else {
+            $unique[$id] = $operation + ['tag' => $operation['tags'][0] ?? ''];
+        }
+    }
+
+    foreach ($unique as $operation) {
+        if (! isset(GROUPS[$operation['tag']])) {
+            fwrite(STDERR, "Unknown tag {$operation['tag']}.\n");
+            exit(1);
+        }
+    }
+
+    return ['unique' => $unique, 'aliases' => $aliases];
+}
+
+/**
+ * Who cites each schema: the operations (through their unique id) and the
+ * other schemas.
+ *
+ * @return array<string, array{operations: list<string>, schemas: list<string>}>
+ */
+function collectUsage(array $operations, array $schemas): array
+{
+    $usage = [];
+
+    foreach ($operations['unique'] as $id => $operation) {
+        $own = $operation;
+        unset($own['verb'], $own['path'], $own['tag'], $own['x-codeSamples']);
+
+        foreach (collectRefs($own) as $name) {
+            $usage[$name]['operations'][$id] = true;
+        }
+    }
+
+    foreach ($schemas as $schemaName => $schema) {
+        foreach (collectRefs($schema) as $name) {
+            if ($name !== $schemaName) {
+                $usage[$name]['schemas'][$schemaName] = true;
+            }
+        }
+    }
+
+    return array_map(fn (array $entry) => [
+        'operations' => array_keys($entry['operations'] ?? []),
+        'schemas' => array_keys($entry['schemas'] ?? []),
+    ], $usage);
+}
+
+/**
+ * @return list<string>
+ */
+function collectRefs(mixed $node): array
+{
+    $refs = [];
+
+    if (! is_array($node)) {
+        return $refs;
+    }
+
+    foreach ($node as $key => $value) {
+        if ($key === '$ref' && is_string($value)) {
+            $refs[] = basename($value);
+        } else {
+            array_push($refs, ...collectRefs($value));
+        }
+    }
+
+    return array_values(array_unique($refs));
+}
+
+/**
+ * The operations the contract tests call: the keys of
+ * tests/Contract/calls.php, read without running any call.
+ *
+ * @return list<string>
+ */
+function testedOperations(): array
+{
+    static $tested = null;
+
+    return $tested ??= array_keys(require dirname(__DIR__).'/tests/Contract/calls.php');
+}
+
+/**
+ * The operations with an answer recorded in the sandbox, from
+ * tests/Schemas/recorded.php: operationId => the names of its fixtures.
+ *
+ * @return array<string, list<string>>
+ */
+function recordedOperations(): array
+{
+    static $recorded = null;
+
+    if ($recorded === null) {
+        $recorded = [];
+
+        foreach (require dirname(__DIR__).'/tests/Schemas/recorded.php' as $fixture => $answer) {
+            if ($answer !== null) {
+                $recorded[$answer[0]][] = $fixture;
+            }
+        }
+    }
+
+    return $recorded;
+}
+
+/**
+ * The Sandbox line of an operation: what the recorded answers say about its
+ * schema, or why it was not validated.
+ */
+function sandboxLine(string $operationId): string
+{
+    $fixtures = recordedOperations()[$operationId] ?? [];
+
+    if ($fixtures === []) {
+        return 'not validated: '.(NOT_VALIDATED[$operationId] ?? 'no answer recorded in the sandbox');
+    }
+
+    $differences = require dirname(__DIR__).'/tests/Schemas/differences.php';
+    $recorded = require dirname(__DIR__).'/tests/Schemas/recorded.php';
+    $answer = $recorded[$fixtures[0]];
+
+    if (! is_file(dirname(__DIR__)."/tests/Schemas/{$answer[0]}.{$answer[1]}.json")) {
+        return 'the spec gives no schema';
+    }
+
+    $matching = array_filter($fixtures, fn (string $fixture) => ! isset($differences[$fixture]));
+
+    return $matching !== [] ? 'matches its schema' : 'differs from the spec: '.$differences[$fixtures[0]];
+}
+
+/**
+ * Implemented when a method of the operation is no longer a shell; tested
+ * when tests/Contract/calls.php calls it; validated when the sandbox answer
+ * of the operation is recorded.
+ *
+ * @param  list<array{resource: string, method: string, operationId: string|null, shell: bool}>  $methods
+ */
+function badges(string $operationId, array $methods): string
+{
+    $implemented = array_filter($methods, fn (array $method) => ! $method['shell']) !== [];
+    $tested = in_array($operationId, testedOperations(), true);
+    $validated = isset(recordedOperations()[$operationId]);
+
+    $status = match (true) {
+        $implemented => 'implemented',
+        isset(REFUSED[$operationId]) => 'refused',
+        default => 'not implemented',
+    };
+
+    return implode(' · ', [
+        $status,
+        $tested ? 'tested' : 'untested',
+        $validated ? 'validated' : 'not validated',
+    ]);
+}
+
+/**
+ * @param  array<string, list<array{resource: string, method: string, operationId: string|null, shell: bool}>>  $sdk
+ */
+function renderIndex(array $spec, array $operations, array $schemas, array $version, array $sdk): string
+{
+    $aliasCount = array_sum(array_map('count', $operations['aliases']));
+    $out = "# Facturama API reference\n\n";
+    $out .= ($spec['info']['title'] ?? 'Facturama API').' (OpenAPI '.$spec['openapi'].'), fetched '.($version['fetched'] ?? '?').".\n\n";
+    $out .= count($operations['unique']).' unique operations, '.$aliasCount.' aliases (the same operation under another path) and '.count($schemas)." schemas.\n\n";
+    $out .= "Open the endpoints file of the group, then only the schemas it cites. Badges: implemented (the SDK method is written, not a shell that throws) or refused (left a shell on purpose, because its answer carries a secret), tested (a contract test checks its request against the spec and reads the answer the spec documents), validated (the sandbox answer is recorded in tests/Schemas/recorded.php). Each endpoints entry has a Sandbox line: matches its schema, differs from the spec (with the reason), the spec gives no schema, or not validated with the reason.\n\n";
+
+    foreach (GROUPS as $tag => $file) {
+        $rows = [['Badges', 'Method', 'Path', 'Aliases', 'operationId', 'Summary']];
+
+        foreach ($operations['unique'] as $id => $operation) {
+            if ($operation['tag'] !== $tag) {
+                continue;
+            }
+
+            $aliases = array_map(
+                fn (array $alias) => "`{$alias['verb']} {$alias['path']}`",
+                $operations['aliases'][$id] ?? [],
+            );
+            $rows[] = [
+                badges($id, $sdk[$id] ?? []),
+                $operation['verb'],
+                "`{$operation['path']}`",
+                $aliases === [] ? '' : implode(', ', $aliases),
+                "[{$id}](endpoints/{$file}.md#".anchor($id).')',
+                firstLine($operation['summary'] ?? ''),
+            ];
+        }
+
+        $out .= "## {$tag}\n\n".table($rows)."\n";
+    }
+
+    return rtrim($out)."\n";
+}
+
+/**
+ * @param  array<string, list<array{resource: string, method: string, operationId: string|null, shell: bool}>>  $sdk
+ */
+function renderGroup(string $tag, array $own, array $aliases, array $sdk): string
+{
+    $out = "# {$tag}\n\n";
+
+    foreach ($own as $id => $operation) {
+        $out .= "## {$id}\n\n`{$operation['verb']} {$operation['path']}`\n\n";
+
+        if (($operation['summary'] ?? '') !== '') {
+            $out .= text($operation['summary'])."\n\n";
+        }
+
+        if (($operation['description'] ?? '') !== '') {
+            $out .= text($operation['description'])."\n\n";
+        }
+
+        $facts = ['**Badges:** '.badges($id, $sdk[$id] ?? []), '**Sandbox:** '.sandboxLine($id)];
+
+        if (isset($sdk[$id])) {
+            $facts[] = '**SDK:** '.implode(', ', array_map(
+                fn (array $method) => "`{$method['resource']}::{$method['method']}()`".match (true) {
+                    ! $method['shell'] => '',
+                    isset(REFUSED[$id]) => ' (refused: '.REFUSED[$id].')',
+                    default => ' (shell)',
+                },
+                $sdk[$id],
+            ));
+        }
+
+        foreach ($aliases[$id] ?? [] as $alias) {
+            $facts[] = "**Alias:** `{$alias['verb']} {$alias['path']}` ({$alias['operationId']})";
+        }
+
+        $out .= '- '.implode("\n- ", $facts)."\n\n";
+
+        if (($operation['parameters'] ?? []) !== []) {
+            $rows = [['Name', 'In', 'Type', 'Required', 'Default', 'Description']];
+
+            foreach ($operation['parameters'] as $parameter) {
+                $schema = $parameter['schema'] ?? [];
+                $rows[] = [
+                    "`{$parameter['name']}`",
+                    $parameter['in'],
+                    typeOf($schema, '../schemas/'),
+                    ($parameter['required'] ?? false) ? 'yes' : '',
+                    array_key_exists('default', $schema) ? '`'.json_encode($schema['default'], JSON_UNESCAPED_UNICODE).'`' : '',
+                    $parameter['description'] ?? '',
+                ];
+            }
+
+            $out .= "**Parameters**\n\n".table($rows)."\n";
+        }
+
+        if (isset($operation['requestBody'])) {
+            $rows = [['Name', 'Content type', 'Schema']];
+
+            foreach ($operation['requestBody']['content'] ?? [] as $contentType => $content) {
+                $rows[] = [
+                    '`'.($operation['requestBody']['x-name'] ?? 'body').'`',
+                    "`{$contentType}`",
+                    typeOf($content['schema'] ?? [], '../schemas/'),
+                ];
+            }
+
+            $out .= "**Request body**\n\n".table($rows)."\n";
+        }
+
+        $rows = [['Code', 'Content type', 'Schema', 'Description']];
+
+        foreach ($operation['responses'] ?? [] as $code => $response) {
+            $contents = $response['content'] ?? [];
+
+            if ($contents === []) {
+                $rows[] = [(string) $code, '', '', $response['description'] ?? ''];
+            }
+
+            foreach ($contents as $contentType => $content) {
+                $rows[] = [
+                    (string) $code,
+                    "`{$contentType}`",
+                    isset($content['schema']) ? typeOf($content['schema'], '../schemas/') : '',
+                    $response['description'] ?? '',
+                ];
+            }
+        }
+
+        $out .= "**Responses**\n\n".table($rows)."\n";
+    }
+
+    return rtrim($out)."\n";
+}
+
+/**
+ * @param  array<string, string>  $groups  Endpoints file of each unique operation.
+ */
+function renderSchema(string $name, array $schema, array $usedBy, array $groups): string
+{
+    $out = "# {$name}\n\n";
+
+    if (trim($schema['description'] ?? '') !== '') {
+        $out .= text($schema['description'])."\n\n";
+    }
+
+    $properties = [];
+    $required = [];
+    $parents = [];
+
+    foreach ($schema['allOf'] ?? [] as $part) {
+        if (isset($part['$ref'])) {
+            $parents[] = $part['$ref'];
+        }
+
+        $properties += $part['properties'] ?? [];
+        $required = [...$required, ...($part['required'] ?? [])];
+    }
+
+    $properties += $schema['properties'] ?? [];
+    $required = [...$required, ...($schema['required'] ?? [])];
+
+    if ($parents !== []) {
+        $out .= 'Extends '.implode(', ', array_map(fn (string $ref) => '['.basename($ref).']('.basename($ref).'.md)', $parents)).".\n\n";
+    }
+
+    if (isset($schema['enum'])) {
+        $names = $schema['x-enumNames'] ?? [];
+        $values = [];
+
+        foreach ($schema['enum'] as $index => $value) {
+            $values[] = [json_encode($value, JSON_UNESCAPED_UNICODE), $names[$index] ?? ''];
+        }
+
+        $out .= 'Type: '.typeOf(['type' => $schema['type'] ?? 'string'], '')."\n\n";
+        $out .= table([['Value', 'Name'], ...$values])."\n";
+    } elseif ($properties !== []) {
+        $rows = [['Field', 'Type', 'Required', 'Nullable', 'Enum', 'Description']];
+
+        foreach ($properties as $field => $property) {
+            $rows[] = [
+                "`{$field}`",
+                typeOf($property, ''),
+                in_array($field, $required, true) ? 'yes' : '',
+                ($property['nullable'] ?? false) ? 'yes' : '',
+                isset($property['enum']) ? implode(', ', array_map(fn ($value) => (string) json_encode($value, JSON_UNESCAPED_UNICODE), $property['enum'])) : '',
+                $property['description'] ?? '',
+            ];
+        }
+
+        $out .= table($rows)."\n";
+    } elseif ($parents === []) {
+        $out .= 'Type: '.typeOf($schema, '')."\n\n";
+    }
+
+    $out .= "## Used by\n\n";
+    $lines = [];
+
+    foreach ($usedBy['operations'] as $id) {
+        $lines[] = "- operation [{$id}](../endpoints/{$groups[$id]}.md#".anchor($id).')';
+    }
+
+    foreach ($usedBy['schemas'] as $other) {
+        $lines[] = "- schema [{$other}]({$other}.md)";
+    }
+
+    $out .= ($lines === [] ? 'Nothing cites it.' : implode("\n", $lines))."\n";
+
+    return $out;
+}
+
+/**
+ * The type of a schema as markdown, with a link for every $ref.
+ *
+ * @param  string  $prefix  Relative path from the file to the schemas directory.
+ */
+function typeOf(array $schema, string $prefix): string
+{
+    if (isset($schema['$ref'])) {
+        $name = basename($schema['$ref']);
+
+        return "[{$name}]({$prefix}{$name}.md)";
+    }
+
+    foreach (['allOf' => ' + ', 'oneOf' => ' or ', 'anyOf' => ' or '] as $key => $glue) {
+        if (isset($schema[$key])) {
+            return implode($glue, array_map(fn (array $part) => typeOf($part, $prefix), $schema[$key]));
+        }
+    }
+
+    $type = $schema['type'] ?? 'object';
+
+    if ($type === 'array') {
+        return 'array of '.typeOf($schema['items'] ?? [], $prefix);
+    }
+
+    return isset($schema['format']) ? "{$type} ({$schema['format']})" : $type;
+}
+
+function anchor(string $heading): string
+{
+    return strtolower($heading);
+}
+
+function firstLine(string $text): string
+{
+    return trim(preg_split('/\R/', trim($text))[0] ?? '');
+}
+
+/**
+ * A markdown table with padded columns, as the formatter writes it.
+ *
+ * @param  list<list<string>>  $rows  The first row is the header.
+ */
+function table(array $rows): string
+{
+    $rows = array_map(fn (array $row) => array_map(
+        fn (string $cell) => str_replace('|', '\|', trim((string) preg_replace('/\s+/', ' ', $cell))),
+        $row,
+    ), $rows);
+
+    $widths = [];
+
+    foreach ($rows as $row) {
+        foreach ($row as $column => $cell) {
+            $widths[$column] = max($widths[$column] ?? 3, mb_strlen($cell));
+        }
+    }
+
+    $line = fn (array $row) => '| '.implode(' | ', array_map(
+        fn (string $cell, int $column) => $cell.str_repeat(' ', $widths[$column] - mb_strlen($cell)),
+        $row,
+        array_keys($row),
+    )).' |';
+
+    $lines = [$line(array_shift($rows)), '| '.implode(' | ', array_map(fn (int $width) => str_repeat('-', $width), $widths)).' |'];
+
+    foreach ($rows as $row) {
+        $lines[] = $line($row);
+    }
+
+    return implode("\n", $lines)."\n";
+}
+
+/**
+ * Free text as the formatter keeps it: no trailing spaces or runs of spaces,
+ * and bullet lines as a list after a blank line.
+ */
+function text(string $text): string
+{
+    $lines = [];
+    $inList = false;
+
+    foreach (preg_split('/\R/', trim($text)) ?: [] as $line) {
+        $line = trim((string) preg_replace('/[ \t]+/', ' ', $line));
+        $isItem = preg_match('/^[*+-] /', $line) === 1;
+
+        if ($isItem) {
+            $line = '- '.substr($line, 2);
+
+            if (! $inList && $lines !== []) {
+                $lines[] = '';
+            }
+        }
+
+        $inList = $isItem;
+        $lines[] = $line;
+    }
+
+    return implode("\n", $lines);
+}

@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "body": {
+        "recordsTotal": 2,
+        "recordsFiltered": 1,
+        "data": [
+            {
+                "Id": "zQ1FQMyDmWjtkhOpJ1e1uA2",
+                "UnitCode": "H87",
+                "Unit": "Pieza",
+                "Name": "Test Lona",
+                "Description": "Test Lona grande",
+                "Category": "GENERAL",
+                "Price": 150,
+                "CodeProdServ": "82121500",
+                "NameCodeProdServ": "Impresión",
+                "CuentaPredial": "",
+                "ObjetoImp": "01",
+                "Taxes": []
+            }
+        ]
+    }
+}

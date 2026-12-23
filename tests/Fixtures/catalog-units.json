@@ -1,0 +1,20 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "ShortName": "Libra por pieza de p",
+            "Name": "Libra por pieza de producto",
+            "Value": "3G"
+        },
+        {
+            "ShortName": "Docenas de piezas",
+            "Name": "Docenas de piezas",
+            "Value": "DPC"
+        },
+        {
+            "ShortName": "Pieza",
+            "Name": "Pieza",
+            "Value": "H87"
+        }
+    ]
+}

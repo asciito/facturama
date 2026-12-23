@@ -1,0 +1,6 @@
+{
+    "status": 400,
+    "body": {
+        "Message": "El campo Nombre del receptor, debe pertenecer al nombre asociado al RFC registrado en el campo Rfc del Receptor."
+    }
+}

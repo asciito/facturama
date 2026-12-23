@@ -1,0 +1,20 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "Id": "i-HaTJzvp-brrnXEOdd4WA2",
+            "Type": "EmitedLite",
+            "Folio": "282479",
+            "Serie": "F",
+            "TaxName": "UNIVERSIDAD ROBOTICA ESPAÑOLA",
+            "Rfc": "URE180429TM6",
+            "RfcIssuer": "EKU9003173C9",
+            "Date": "2026-12-19T13:43:50",
+            "Subtotal": 1000,
+            "Total": 1147.5,
+            "Uuid": "8b15a85e-9ae8-4184-8054-ea41574f3068",
+            "IsActive": true,
+            "Status": "active"
+        }
+    ]
+}

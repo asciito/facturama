@@ -1,0 +1,25 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "Rfc": {
+            "type": "string",
+            "nullable": true
+        },
+        "ExistRfc": {
+            "type": "boolean"
+        },
+        "MatchName": {
+            "type": "boolean",
+            "nullable": true
+        },
+        "MatchZipCode": {
+            "type": "boolean",
+            "nullable": true
+        },
+        "MatchFiscalRegime": {
+            "type": "boolean",
+            "nullable": true
+        }
+    }
+}
