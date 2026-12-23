@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-23
+
+### Fixed
+
+- A related document of a payment complement with no taxes no longer sends an empty `Taxes` node, as a document not subject to tax (`TaxObject` `01`) goes.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added
@@ -12,5 +18,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `LaravelTransport` and `Psr18Transport`, and the `Transport` interface to bring your own.
 - Exceptions by kind of error, and retries of what is safe to retry.
 
-[Unreleased]: https://github.com/asciito/facturama/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/asciito/facturama/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/asciito/facturama/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/asciito/facturama/releases/tag/v1.0.0

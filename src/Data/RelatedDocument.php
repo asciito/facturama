@@ -27,6 +27,9 @@ final readonly class RelatedDocument
     ) {}
 
     /**
+     * The Taxes node is left out when there are no taxes, as a document not
+     * subject to tax (01) goes.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -42,7 +45,7 @@ final readonly class RelatedDocument
             'AmountPaid' => $this->amountPaid,
             'ImpSaldoInsoluto' => $this->impSaldoInsoluto,
             'TaxObject' => $this->taxObject,
-            'Taxes' => array_map(
+            'Taxes' => $this->taxes === [] ? null : array_map(
                 fn (Tax $tax) => array_diff_key($tax->toArray(), ['IsFederalTax' => true]),
                 $this->taxes,
             ),
